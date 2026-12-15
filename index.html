@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F2933">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ma cave">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Ma cave</title>
+<style>
+:root{
+  --bg:#F4F6F9;--card:#FFFFFF;--ink:#1F2933;--mid:#627D98;--line:#DDE3EA;--acc:#2C7A7B;--accfg:#FFFFFF;
+  --head:#1F2933;--in:#EDF2F7;--danger:#B42318;
+  --p-depasse-bg:#FBE3E3;--p-depasse-fg:#9B1C1C;--p-urgent-bg:#FDEBD0;--p-urgent-fg:#8A4B00;
+  --p-apogee-bg:#CDEFD9;--p-apogee-fg:#14532D;--p-a-boire-bg:#E1F3EA;--p-a-boire-fg:#1B5E3A;
+  --p-trop-jeune-bg:#E1ECF7;--p-trop-jeune-fg:#334E68;--p-gris-bg:#E4E7EB;--p-gris-fg:#52606D;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10151A;--card:#18202A;--ink:#E6EBF0;--mid:#9AA7B5;--line:#2A3541;--acc:#4DB6B3;--accfg:#06201F;
+  --head:#0B0F13;--in:#202A36;--danger:#F97066;
+  --p-depasse-bg:#4A1D1D;--p-depasse-fg:#FEB2B2;--p-urgent-bg:#4A3213;--p-urgent-fg:#F6C27A;
+  --p-apogee-bg:#17432B;--p-apogee-fg:#9AE6B4;--p-a-boire-bg:#153A2F;--p-a-boire-fg:#81E6C3;
+  --p-trop-jeune-bg:#1C3350;--p-trop-jeune-fg:#90CDF4;--p-gris-bg:#2D3748;--p-gris-fg:#A0AEC0;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+header.top{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px;flex:none}
+header.top .brand{font-size:18px;font-weight:700;letter-spacing:.2px}
+header.top .sync{margin-left:auto;font-size:12px;color:#9FB3C8;text-align:right}
+header.top .sync.err{color:#FBB6A6}
+header.top button{background:none;border:0;color:#fff;font-size:20px;padding:4px 6px;cursor:pointer}
+.shell{display:flex;flex:1;min-height:0}
+nav{background:var(--card);border-top:1px solid var(--line);display:flex;flex:none;padding-bottom:env(safe-area-inset-bottom);order:2}
+nav button{flex:1;background:none;border:0;color:var(--mid);padding:8px 2px 6px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc);font-weight:700}
+.shell{flex-direction:column}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 28px}
+.wrap{max-width:900px;margin:0 auto}
+@media (min-width:820px){
+  .shell{flex-direction:row}
+  nav{order:0;flex-direction:column;width:190px;border-top:0;border-right:1px solid var(--line);padding:14px 8px;gap:4px}
+  nav button{flex:none;flex-direction:row;font-size:14px;gap:10px;padding:10px 12px;border-radius:8px;justify-content:flex-start}
+  nav button.on{background:var(--in)}
+  main{padding:22px 28px 40px}
+}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mid);margin:22px 0 8px;font-weight:700}
+h2:first-child{margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:560px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{color:var(--mid);font-size:12px}
+.kpi.warn b{color:var(--p-urgent-fg)}
+.kpi.link{cursor:pointer}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--mid);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .r{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.badge{font-weight:700;font-size:15px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline;border:1px solid rgba(0,0,0,.18)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.s-depasse{background:var(--p-depasse-bg);color:var(--p-depasse-fg)}
+.s-urgent{background:var(--p-urgent-bg);color:var(--p-urgent-fg)}
+.s-apogee{background:var(--p-apogee-bg);color:var(--p-apogee-fg)}
+.s-a-boire{background:var(--p-a-boire-bg);color:var(--p-a-boire-fg)}
+.s-trop-jeune{background:var(--p-trop-jeune-bg);color:var(--p-trop-jeune-fg)}
+.s-fenetre-inconnue,.s-dates-a-verifier,.s-epuise{background:var(--p-gris-bg);color:var(--p-gris-fg)}
+.bars .b{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bars .b label{width:112px;flex:none;color:var(--mid)}
+.bars .b .bar{flex:1;background:var(--in);border-radius:6px;height:14px;overflow:hidden}
+.bars .b .bar i{display:block;height:100%;border-radius:6px}
+.bars .b em{width:30px;text-align:right;font-style:normal;font-weight:700}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.filters .full{grid-column:1/-1}
+input,select,textarea,button.btn{font:inherit}
+input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input[type=url],select,textarea{
+  width:100%;background:var(--in);color:var(--ink);border:1px solid transparent;border-radius:9px;padding:10px 11px;font-size:16px;outline:none;appearance:none;-webkit-appearance:none;min-height:42px}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mid) 50%),linear-gradient(135deg,var(--mid) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);background:var(--card)}
+textarea{min-height:70px;resize:vertical}
+label.f{display:block;font-size:12px;color:var(--mid);font-weight:600;margin:0 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fld{margin-bottom:11px}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chk label{display:inline-flex;align-items:center;gap:6px;background:var(--in);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
+.chk input{accent-color:var(--acc);margin:0}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--in);color:var(--ink);font-size:15px}
+.btn.pri{background:var(--acc);color:var(--accfg)}
+.btn.ghost{background:none;color:var(--acc);padding:8px 10px}
+.btn.danger{color:var(--danger);background:none}
+.btn:disabled{opacity:.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btns .btn{flex:1;min-width:120px}
+details{margin:6px 0 12px}
+details summary{cursor:pointer;color:var(--acc);font-weight:700;padding:6px 0}
+.score{font-size:30px;font-weight:800;color:var(--acc);line-height:1}
+.score small{font-size:13px;color:var(--mid);font-weight:600}
+.rec{margin-bottom:10px}
+.rec .h{display:flex;align-items:flex-start;gap:12px}
+.rec .h .m{flex:1;min-width:0}
+.rec .t{font-weight:700;font-size:16px}
+.rec .w{color:var(--mid);font-size:13px;margin-top:6px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:5px 10px;font-size:14px;margin-top:8px}
+.kv dt{color:var(--mid)} .kv dd{margin:0;white-space:pre-wrap}
+.muted{color:var(--mid);font-size:13px}
+.empty{text-align:center;color:var(--mid);padding:26px 10px}
+#overlay{position:fixed;inset:0;background:rgba(10,15,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#overlay.on{display:flex}
+#sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
+@media (min-width:700px){#overlay{align-items:center}#sheet{border-radius:16px;max-height:88vh}}
+#sheet .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#sheet .hd h3{margin:0;font-size:17px;flex:1}
+#sheet .x{background:var(--in);border:0;border-radius:50%;width:32px;height:32px;font-size:18px;color:var(--mid);cursor:pointer}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);background:#1F2933;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;display:none;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.3);align-items:center;gap:12px}
+#toast.on{display:flex}
+#toast.err{background:#9B1C1C}
+#toast button{background:none;border:0;color:#7CD6D3;font-weight:700;font-size:14px;cursor:pointer;padding:0}
+@media (min-width:820px){#toast{bottom:24px}}
+.jr{display:flex;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;align-items:flex-start}
+.jr .d{width:78px;flex:none;color:var(--mid);font-size:12.5px;padding-top:2px}
+.jr .m{flex:1;min-width:0}
+.jr .t{font-weight:600}
+.jr .s{color:var(--mid);font-size:12.5px;margin-top:2px;white-space:pre-wrap}
+.jr button{background:none;border:0;color:var(--mid);font-size:18px;cursor:pointer;padding:2px 6px}
+.banner{background:var(--p-urgent-bg);color:var(--p-urgent-fg);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Ma cave</div>
+  <div id="sync" class="sync"></div>
+  <button id="btnSet" data-a="settings" aria-label="Réglages">⚙︎</button>
+</header>
+<div class="shell">
+  <nav id="nav"></nav>
+  <main id="main"><div class="wrap" id="view"></div></main>
+</div>
+<div id="overlay"><div id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================ constantes ============================ */
+const LS_CFG = 'cave.cfg', LS_DATA = 'cave.data';
+const OCC = ['BBQ','Repas entre amis','Apéritif','Tout-venant','Fêtes','Soirée détente','A offrir','Grande occasion','Dessert','Découverte'];
+const COULEURS = ['Rouge','Blanc','Rosé','Pétillant'];
+const COUL_DOT = {Rouge:'#B83232',Blanc:'#E6D28A','Rosé':'#F0A3B5','Pétillant':'#9AD1D4'};
+const TYPES = ['Bu','Offert','Casse / perte'];
+const EMPL = ['Niveau 0','Niveau 1','Niveau 2','Niveau 3','Niveau 4','Réfrigérateur','Garage'];
+// poids : [urgence, apogée, occasion, plat, découverte]
+const MODES = {'Équilibré':[3,3,2,3,1],"Urgence d'abord":[6,1,2,3,1],"Apogée d'abord":[1,6,2,3,1],'Découverte':[1,1,2,3,6]};
+const STATUTS = ['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue','Dates à vérifier','Épuisé'];
+const STAT_COLOR = {'Dépassé':'#C53030','Urgent':'#DD6B20','Apogée':'#2F855A','À boire':'#38A169','Trop jeune':'#3182CE','Fenêtre inconnue':'#A0AEC0','Dates à vérifier':'#A0AEC0'};
+const ICONS = {
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  cave:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  som:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  add:'<path d="M12 5v14M5 12h14"/>',
+  jour:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'
+};
+const TABS = [['home','Accueil'],['cave','Cave'],['som','Sommelier'],['add','Ajouter'],['jour','Journal']];
+
+/* ============================ état ============================ */
+const S = {
+  cfg: Object.assign({url:'',key:'',urg:1,tol:1,conv:3}, JSON.parse(localStorage.getItem(LS_CFG) || '{}')),
+  raw: JSON.parse(localStorage.getItem(LS_DATA) || 'null') || {cave:[],journal:[],ts:null},
+  view: 'home', status: '', statusErr: false,
+  f: {q:'',statut:'',coul:'',stock:'1',tri:'urg'},
+  som: {occ:'',coul:'',plat:'',conv:'',mode:'Équilibré'}
+};
+let W = [];
+const configured = () => !!(S.cfg.url && S.cfg.key);
+
+/* ============================ outils ============================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const slug = s => norm(s).replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const num = v => (v === '' || v == null || !isFinite(+v)) ? null : +v;
+const sum = a => a.reduce((x, y) => x + y, 0);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const pill = s => `<span class="pill s-${slug(s)}">${esc(s)}</span>`;
+const dot = c => `<span class="dot" style="background:${COUL_DOT[c] || '#CBD2D9'}"></span>`;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const fmtDate = d => { const s = String(d || '').slice(0, 10); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? `${m[3]}/${m[2]}/${m[1]}` : (d ? String(d) : ''); };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const label = w => (w.dom || '') + (w.dom && w.cuv ? ' – ' : '') + (w.cuv || '') + (w.mil !== '' && w.mil != null && w.mil !== '-' ? ' ' + w.mil : '');
+const plural = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
+
+/* ============================ logique métier ============================ */
+function statut(w, Y) {
+  if (w.stock <= 0) return 'Épuisé';
+  if (w.des === null && w.jusq === null) return 'Fenêtre inconnue';
+  if (w.des !== null && w.jusq !== null && w.des > w.jusq) return 'Dates à vérifier';
+  if (w.jusq !== null && Y > w.jusq) return 'Dépassé';
+  if (w.des !== null && Y < w.des) return 'Trop jeune';
+  if (w.jusq !== null && w.jusq - Y <= S.cfg.urg) return 'Urgent';
+  if (w.apo !== null && Math.abs(Y - w.apo) <= S.cfg.tol) return 'Apogée';
+  return 'À boire';
+}
+function manque(w) {
+  if (w.stock <= 0) return [];
+  const m = [];
+  if (!w.coul) m.push('Couleur');
+  if (w.jusq === null) m.push("Boire jusqu'à");
+  if (w.apo === null) m.push('Apogée');
+  if (!w.empl || w.empl === '-') m.push('Emplacement');
+  if (!w.acc || w.acc === '-') m.push('Accords');
+  if (!w.occ || w.occ === '-') m.push('Occasion');
+  return m;
+}
+function recompute() {
+  const Y = new Date().getFullYear();
+  const out = {}, bu = {}, notes = {}, last = {};
+  for (const j of S.raw.journal) {
+    const n = num(j.n), q = num(j.qty) || 0;
+    if (n === null) continue;
+    out[n] = (out[n] || 0) + q;
+    if (j.type === 'Bu') {
+      bu[n] = (bu[n] || 0) + q;
+      const nt = num(j.note); if (nt !== null) (notes[n] = notes[n] || []).push(nt);
+      const d = String(j.date || '').slice(0, 10); if (d && (!last[n] || d > last[n])) last[n] = d;
+    }
+  }
+  W = S.raw.cave.filter(w => w.dom || w.cuv).map(w => {
+    const x = Object.assign({}, w);
+    x.n = num(w.n); x.qin = num(w.qin) || 0; x.des = num(w.des); x.apo = num(w.apo); x.jusq = num(w.jusq); x.prix = num(w.prix);
+    x.stock = x.qin - (out[x.n] || 0); x.bues = bu[x.n] || 0;
+    const ns = notes[x.n] || []; x.note = ns.length ? sum(ns) / ns.length : null; x.last = last[x.n] || '';
+    x.label = label(x); x.statut = statut(x, Y); x.manque = manque(x);
+    return x;
+  });
+}
+function recommend(c) {
+  const Y = new Date().getFullYear();
+  const need = num(c.conv) ? Math.max(1, Math.ceil(num(c.conv) / S.cfg.conv)) : 1;
+  const kws = c.plat.split(/[,;]+/).map(norm).map(s => s.trim()).filter(Boolean);
+  const wt = MODES[c.mode] || MODES['Équilibré'];
+  const act = [wt[0], wt[1], c.occ ? wt[2] : 0, kws.length ? wt[3] : 0, wt[4]];
+  const tot = sum(act);
+  const res = [];
+  for (const w of W) {
+    if (w.stock < need) continue;
+    if (['Trop jeune','Épuisé','Fenêtre inconnue','Dates à vérifier'].includes(w.statut)) continue;
+    if (c.coul && w.coul !== c.coul) continue;
+    const urg = w.jusq !== null ? clamp(1 - (w.jusq - Y) / 5, 0, 1) : 0.3;
+    const apo = w.apo !== null ? Math.max(0, 1 - Math.abs(Y - w.apo) / 3) : 0.3;
+    const occ = c.occ && norm(w.occ).includes(norm(c.occ)) ? 1 : 0;
+    const hay = norm([w.acc, w.cuv, w.com].join(' '));
+    const plat = kws.some(k => hay.includes(k)) ? 1 : 0;
+    const dec = w.bues === 0 ? 1 : Math.max(0, 1 - w.bues / 5);
+    const score = Math.round(100 * (act[0]*urg + act[1]*apo + act[2]*occ + act[3]*plat + act[4]*dec) / tot);
+    const why = [w.statut, w.jusq !== null ? 'fin de fenêtre ' + w.jusq : '', c.occ && occ ? 'occasion ✓' : '', plat ? 'plat ✓' : '', w.bues === 0 ? 'jamais bue' : ''].filter(Boolean).join(' · ');
+    res.push({w, score, urg, why});
+  }
+  res.sort((a, b) => b.score - a.score || b.urg - a.urg || a.w.n - b.w.n);
+  return res.slice(0, 3);
+}
+
+/* ============================ réseau ============================ */
+function applyRaw(j) {
+  S.raw = {cave: j.cave || [], journal: j.journal || [], ts: j.ts || new Date().toISOString()};
+  try { localStorage.setItem(LS_DATA, JSON.stringify(S.raw)); } catch (e) {}
+  recompute(); setStatus('');
+  render();
+}
+function setStatus(err) {
+  S.statusErr = !!err;
+  const hh = S.raw.ts ? new Date(S.raw.ts).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}) : '';
+  S.status = err ? err : (S.raw.ts ? 'Synchronisé ' + hh : '');
+  const el = $('#sync'); el.textContent = S.status; el.className = 'sync' + (err ? ' err' : '');
+}
+async function parse(res) {
+  const t = await res.text();
+  try { return JSON.parse(t); } catch (e) { throw new Error("Réponse inattendue : vérifie que le déploiement est ouvert à « Tout le monde »"); }
+}
+async function refresh(silent) {
+  if (!configured()) return;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const res = await fetch(S.cfg.url + '?action=read&key=' + encodeURIComponent(S.cfg.key), {signal: ctl.signal});
+    const j = await parse(res);
+    if (!j.ok) throw new Error(j.error || 'Erreur');
+    applyRaw(j); return j;
+  } catch (e) {
+    const msg = e.name === 'AbortError' ? 'Délai dépassé' : (e instanceof TypeError ? 'Hors connexion' : e.message);
+    setStatus(S.raw.ts ? msg + ' · données du ' + fmtDate(S.raw.ts) : msg);
+    if (!silent) throw new Error(msg);
+  } finally { clearTimeout(t); }
+}
+async function call(action, payload) {
+  if (!configured()) throw new Error('Connexion non configurée (⚙︎)');
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const res = await fetch(S.cfg.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(Object.assign({key:S.cfg.key, action}, payload)), signal: ctl.signal});
+    const j = await parse(res);
+    if (!j.ok) throw new Error(j.error || 'Erreur');
+    applyRaw(j); return j;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Délai dépassé : vérifie si l\'action est passée');
+    if (e instanceof TypeError) throw new Error("Pas de connexion : rien n'a été enregistré");
+    throw e;
+  } finally { clearTimeout(t); }
+}
+
+/* ============================ interface commune ============================ */
+let toastT = null;
+function toast(msg, opt) {
+  opt = opt || {};
+  const el = $('#toast');
+  el.className = 'on' + (opt.err ? ' err' : '');
+  el.innerHTML = `<span>${esc(msg)}</span>` + (opt.label ? `<button data-a="toastact">${esc(opt.label)}</button>` : '');
+  el._act = opt.fn || null;
+  clearTimeout(toastT); toastT = setTimeout(() => { el.className = ''; }, opt.ms || (opt.err ? 6000 : 4000));
+}
+function openSheet(title, html) {
+  $('#sheet').innerHTML = `<div class="hd"><h3>${esc(title)}</h3><button class="x" data-a="close" aria-label="Fermer">×</button></div>${html}`;
+  $('#overlay').classList.add('on'); $('#sheet').scrollTop = 0;
+}
+function closeSheet() { $('#overlay').classList.remove('on'); $('#sheet').innerHTML = ''; }
+const sheetOpen = () => $('#overlay').classList.contains('on');
+function go(v, keep) { S.view = v; if (!keep) $('#main').scrollTop = 0; render(); }
+function renderNav() {
+  $('#nav').innerHTML = TABS.map(([k, l]) => `<button data-a="go" data-v="${k}" class="${S.view === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}</button>`).join('');
+}
+function datalists() {
+  const u = k => [...new Set(W.map(w => w[k]).filter(v => v && v !== '-'))].sort((a, b) => a.localeCompare(b, 'fr'));
+  return `<datalist id="dl-dom">${u('dom').map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+  <datalist id="dl-reg">${u('reg').map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+  <datalist id="dl-app">${u('app').map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+  <datalist id="dl-cep">${u('cep').map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+  <datalist id="dl-empl">${[...new Set([...EMPL, ...u('empl')])].map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+  <datalist id="dl-occ">${OCC.map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+}
+
+/* ============================ vues ============================ */
+function render() {
+  renderNav();
+  const v = $('#view');
+  if (!configured()) { v.innerHTML = vSetup(); return; }
+  v.innerHTML = ({home: vHome, cave: vCave, som: vSom, add: vAdd, jour: vJour})[S.view]() + datalists();
+  if (S.view === 'cave') paintCave();
+  if (S.view === 'som') paintSom();
+}
+function vSetup() {
+  return `<div class="card"><h2 style="margin-top:0">Bienvenue</h2>
+  <p>Pour afficher ta cave, relie ce site à ton Google Sheet : colle l'adresse du script et la clé secrète.</p>
+  <div class="btns"><button class="btn pri" data-a="settings">Configurer la connexion</button></div></div>`;
+}
+function bars(items) {
+  const mx = Math.max(1, ...items.map(i => i[1]));
+  return `<div class="bars">${items.map(([l, n, c]) => `<div class="b"><label>${esc(l)}</label><div class="bar"><i style="width:${Math.round(100*n/mx)}%;background:${c}"></i></div><em>${n}</em></div>`).join('')}</div>`;
+}
+function row(w) {
+  const sub = [w.dom && w.cuv ? w.dom : '', w.coul ? dot(w.coul) + esc(w.coul) : '', w.empl && w.empl !== '-' ? esc(w.empl) : ''].filter(Boolean);
+  const title = w.cuv ? w.cuv + (w.mil !== '' && w.mil !== '-' ? ' ' + w.mil : '') : label(w);
+  return `<div class="row" data-a="open" data-n="${w.n}"><div class="main"><div class="t">${esc(title)}</div>
+    <div class="s">${sub.map((x, i) => i === 0 && w.dom && w.cuv ? esc(x) : x).join(' · ')}</div></div>
+    <div class="r"><span class="badge">${w.stock > 0 ? '× ' + w.stock : '—'}</span>${pill(w.statut)}</div></div>`;
+}
+function vHome() {
+  const st = W.filter(w => w.stock > 0);
+  const by = s => sum(st.filter(w => w.statut === s).map(w => w.stock));
+  const total = sum(st.map(w => w.stock));
+  const ready = ['Apogée','À boire','Urgent','Dépassé'].reduce((a, s) => a + by(s), 0);
+  const compl = st.filter(w => w.manque.length).length;
+  const prio = st.filter(w => !['Trop jeune','Fenêtre inconnue','Dates à vérifier'].includes(w.statut))
+    .sort((a, b) => (a.jusq == null ? 9999 : a.jusq) - (b.jusq == null ? 9999 : b.jusq) || a.n - b.n).slice(0, 8);
+  const coul = COULEURS.map(c => [c, sum(st.filter(w => w.coul === c).map(w => w.stock)), COUL_DOT[c]]).filter(x => x[1] > 0);
+  return `<h2>Ma cave aujourd'hui</h2><div class="kpis">
+    <div class="kpi"><b>${total}</b><span>bouteilles en cave</span></div>
+    <div class="kpi"><b>${st.length}</b><span>références en stock</span></div>
+    <div class="kpi"><b>${ready}</b><span>prêtes à boire</span></div>
+    <div class="kpi warn"><b>${by('Urgent') + by('Dépassé')}</b><span>urgentes ou dépassées</span></div>
+    <div class="kpi"><b>${by('Trop jeune')}</b><span>trop jeunes, à garder</span></div>
+    <div class="kpi link" data-a="tocompl"><b>${compl}</b><span>fiches à compléter ›</span></div></div>
+  <h2>À boire en priorité</h2>${prio.length ? prio.map(row).join('') : '<div class="empty">Rien d\'urgent.</div>'}
+  <h2>Répartition par statut</h2><div class="card">${bars(['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue'].map(s => [s, by(s), STAT_COLOR[s]]).filter(x => x[1] > 0))}</div>
+  <h2>Répartition par couleur</h2><div class="card">${bars(coul)}</div>`;
+}
+function vCave() {
+  const f = S.f;
+  return `<h2>Ma cave</h2><div class="filters">
+    <div class="full"><input type="search" id="fq" placeholder="Rechercher (domaine, cuvée, appellation, cépage…)" value="${esc(f.q)}"></div>
+    <select id="fs"><option value="">Tous les statuts</option>${STATUTS.filter(s => s !== 'Épuisé').map(s => `<option ${f.statut === s ? 'selected' : ''}>${s}</option>`).join('')}<option value="__c" ${f.statut === '__c' ? 'selected' : ''}>À compléter</option></select>
+    <select id="fc"><option value="">Toutes les couleurs</option>${COULEURS.map(c => `<option ${f.coul === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <select id="fk"><option value="1" ${f.stock === '1' ? 'selected' : ''}>En stock</option><option value="0" ${f.stock === '0' ? 'selected' : ''}>Tout (avec épuisés)</option></select>
+    <select id="ft"><option value="urg" ${f.tri === 'urg' ? 'selected' : ''}>Tri : à boire d'abord</option><option value="nom" ${f.tri === 'nom' ? 'selected' : ''}>Tri : domaine A→Z</option><option value="mil" ${f.tri === 'mil' ? 'selected' : ''}>Tri : millésime</option><option value="rec" ${f.tri === 'rec' ? 'selected' : ''}>Tri : derniers ajoutés</option></select>
+  </div><div id="clist"></div>`;
+}
+function paintCave() {
+  const f = S.f, q = norm(f.q);
+  let l = W.filter(w => (f.stock === '0' || w.stock > 0)
+    && (!f.statut || (f.statut === '__c' ? w.manque.length : w.statut === f.statut))
+    && (!f.coul || w.coul === f.coul)
+    && (!q || norm([w.dom, w.cuv, w.app, w.reg, w.cep, w.mil, w.coul, w.empl].join(' ')).includes(q)));
+  const cmp = {urg: (a, b) => (a.jusq == null ? 9999 : a.jusq) - (b.jusq == null ? 9999 : b.jusq) || a.n - b.n,
+    nom: (a, b) => (a.dom || a.cuv).localeCompare(b.dom || b.cuv, 'fr'),
+    mil: (a, b) => (num(b.mil) || 0) - (num(a.mil) || 0), rec: (a, b) => b.n - a.n}[f.tri];
+  l.sort(cmp);
+  $('#clist').innerHTML = (l.length ? `<div class="muted" style="margin:0 2px 8px">${plural(l.length, 'référence')} · ${plural(sum(l.map(w => Math.max(0, w.stock))), 'bouteille')}</div>` + l.map(row).join('') : '<div class="empty">Aucun vin ne correspond.</div>');
+}
+function vSom() {
+  const c = S.som;
+  return `<h2>Sommelier</h2><div class="card">
+    <div class="grid2"><div class="fld"><label class="f">Occasion</label><select id="so"><option value="">Peu importe</option>${OCC.map(o => `<option ${c.occ === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+    <div class="fld"><label class="f">Couleur</label><select id="sc"><option value="">Toutes</option>${COULEURS.map(o => `<option ${c.coul === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div></div>
+    <div class="fld"><label class="f">Plat (mots-clés, séparés par des virgules)</label><input type="text" id="sp" placeholder="ex. agneau, fromage" value="${esc(c.plat)}"></div>
+    <div class="grid2"><div class="fld"><label class="f">Convives</label><input type="number" id="sv" inputmode="numeric" min="1" placeholder="—" value="${esc(c.conv)}"></div>
+    <div class="fld"><label class="f">Priorité</label><select id="sm">${Object.keys(MODES).map(o => `<option ${c.mode === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div></div></div>
+    <h2>Mes 3 choix</h2><div id="slist"></div>
+    <p class="muted">La note mesure l'adéquation aux critères (maturité, occasion, plat, découverte), pas la qualité du vin. Un vin « Dépassé » est à vérifier avant ouverture.</p>`;
+}
+function paintSom() {
+  const r = recommend(S.som);
+  $('#slist').innerHTML = r.length ? r.map((x, i) => `<div class="card rec"><div class="h"><div class="m">
+    <div class="muted">Choix ${i + 1}</div><div class="t">${esc(x.w.label)}</div>
+    <div class="muted">${x.w.coul ? dot(x.w.coul) + esc(x.w.coul) : ''}${x.w.empl && x.w.empl !== '-' ? ' · ' + esc(x.w.empl) : ''} · × ${x.w.stock}</div></div>
+    <div class="score">${x.score}<small> /100</small></div></div>
+    <div class="w">${pill(x.w.statut)} &nbsp;${esc(x.why.replace(x.w.statut + ' · ', '').replace(x.w.statut, ''))}</div>
+    ${x.w.acc && x.w.acc !== '-' ? `<div class="muted" style="margin-top:6px">${esc(x.w.acc.split('\n')[0].slice(0, 140))}</div>` : ''}
+    ${x.w.temp ? `<div class="muted" style="margin-top:4px">Service : ${esc(x.w.temp)}${x.w.car ? ' · ' + esc(x.w.car) : ''}</div>` : ''}
+    <div class="btns"><button class="btn" data-a="open" data-n="${x.w.n}">Fiche</button><button class="btn pri" data-a="drink" data-n="${x.w.n}">Je la bois</button></div></div>`).join('')
+    : '<div class="empty">Aucune bouteille ne correspond à ces critères.<br>Essaie d\'en retirer un.</div>';
+}
+function fld(name, lab, v, o) {
+  o = o || {};
+  const val = v == null ? '' : v;
+  const ctl = o.area ? `<textarea name="${name}" rows="2">${esc(val)}</textarea>`
+    : o.select ? `<select name="${name}"><option value=""></option>${o.select.map(x => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`
+    : `<input type="${o.type || 'text'}" name="${name}" value="${esc(val)}" ${o.list ? `list="${o.list}"` : ''} ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.min != null ? `min="${o.min}"` : ''} ${o.step ? `step="${o.step}"` : ''} ${o.req ? 'required' : ''} autocomplete="off">`;
+  return `<div class="fld"><label class="f">${esc(lab)}${o.req ? ' *' : ''}</label>${ctl}</div>`;
+}
+function wineForm(w, id) {
+  w = w || {};
+  const occs = String(w.occ || '').split(',').map(s => s.trim()).filter(Boolean);
+  const extra = occs.filter(o => !OCC.includes(o));
+  return `<form data-f="wine" ${w.n ? `data-n="${w.n}"` : ''} id="${id}">
+    ${fld('dom', 'Domaine / producteur', w.dom, {list: 'dl-dom'})}
+    ${fld('cuv', 'Cuvée', w.cuv, {req: 1})}
+    <div class="grid3">${fld('coul', 'Couleur', w.coul, {select: COULEURS, req: 1})}${fld('mil', 'Millésime', w.mil, {mode: 'numeric'})}${fld('qin', w.n ? 'Qté rentrée (total)' : 'Quantité', w.n ? w.qin : 1, {type: 'number', mode: 'numeric', min: 0, req: 1})}</div>
+    ${fld('empl', 'Emplacement', w.empl, {list: 'dl-empl'})}
+    <div class="grid3">${fld('des', 'Boire dès', w.des, {mode: 'numeric'})}${fld('apo', 'Apogée', w.apo, {mode: 'numeric'})}${fld('jusq', "Boire jusqu'à", w.jusq, {mode: 'numeric'})}</div>
+    <details ${w.n ? 'open' : ''}><summary>Plus de détails</summary>
+      <div class="grid2">${fld('app', 'Appellation', w.app, {list: 'dl-app'})}${fld('reg', 'Région', w.reg, {list: 'dl-reg'})}</div>
+      ${fld('cep', 'Cépage', w.cep, {list: 'dl-cep'})}
+      <div class="fld"><label class="f">Occasion idéale</label><div class="chk">${[...OCC, ...extra].map(o => `<label><input type="checkbox" name="occ" value="${esc(o)}" ${occs.includes(o) ? 'checked' : ''}>${esc(o)}</label>`).join('')}</div></div>
+      ${fld('acc', 'Accords mets-vins', w.acc, {area: 1})}
+      <div class="grid2">${fld('temp', 'Température de service', w.temp)}${fld('car', 'Carafage', w.car)}</div>
+      ${fld('com', 'Commentaires', w.com, {area: 1})}
+      <div class="grid2">${fld('garde', 'Potentiel de garde', w.garde)}${fld('prix', "Prix d'achat (€)", w.prix, {type: 'number', step: '0.01', mode: 'decimal'})}</div>
+      <div class="grid2">${fld('orig', "Origine / lieu d'achat", w.orig)}${fld('date', 'Acquis le', w.date && /^\d{4}-\d{2}-\d{2}/.test(w.date) ? String(w.date).slice(0, 10) : '', {type: 'date'})}</div>
+    </details>
+    <div class="btns"><button class="btn pri" type="submit">${w.n ? 'Enregistrer' : 'Ajouter à la cave'}</button></div></form>`;
+}
+function vAdd() { return `<h2>Ajouter un vin</h2><div class="card">${wineForm(null, 'addform')}</div><p class="muted">Seuls la cuvée, la couleur et la quantité sont obligatoires : le reste peut être complété plus tard (la fiche sera signalée « à compléter »).</p>`; }
+function vJour() {
+  const l = S.raw.journal.slice().sort((a, b) => (String(b.date || '').slice(0, 10) || '0').localeCompare(String(a.date || '').slice(0, 10) || '0') || String(b.id).localeCompare(String(a.id)));
+  const byN = {}; W.forEach(w => byN[w.n] = w);
+  return `<h2>Journal des sorties</h2>` + (l.length ? l.map(j => {
+    const w = byN[num(j.n)];
+    const meta = [j.occ, j.plat && 'Plat : ' + j.plat, j.com].filter(Boolean).join('\n');
+    return `<div class="jr"><div class="d">${j.date ? fmtDate(j.date) : 'avant V4'}</div><div class="m"><div class="t">${esc(w ? w.label : j.vin || ('n°' + j.n))}</div>
+      <div class="s">× ${esc(j.qty)} · ${esc(j.type)}${num(j.note) !== null ? ' · ★ ' + esc(j.note) + '/10' : ''}</div>${meta ? `<div class="s">${esc(meta)}</div>` : ''}</div>
+      ${j.id ? `<button data-a="deljour" data-id="${esc(j.id)}" aria-label="Annuler cette ligne" title="Annuler cette ligne">⌫</button>` : ''}</div>`;
+  }).join('') : '<div class="empty">Aucune sortie enregistrée.</div>');
+}
+
+/* ============================ fiches et formulaires ============================ */
+function openWine(n) {
+  const w = W.find(x => x.n === n); if (!w) return;
+  const kv = [['Emplacement', w.empl], ['Appellation', w.app], ['Région', w.reg], ['Cépage', w.cep],
+    ['Fenêtre', (w.des !== null || w.jusq !== null) ? `${w.des ?? '?'} → ${w.jusq ?? '?'}${w.apo !== null ? ' · apogée ' + w.apo : ''}` : ''],
+    ['Potentiel de garde', w.garde], ['Température', w.temp], ['Carafage', w.car], ['Accords', w.acc], ['Occasion', w.occ],
+    ['Commentaires', w.com], ['Dégustées', w.bues ? `${w.bues} bouteille(s)${w.note !== null ? ' · note moy. ' + w.note.toFixed(1) + '/10' : ''}${w.last ? ' · dernière le ' + fmtDate(w.last) : ''}` : ''],
+    ['Origine', w.orig], ['Acquis le', fmtDate(w.date)], ['Prix', w.prix !== null ? w.prix.toFixed(2) + ' €' : '']].filter(x => x[1] && x[1] !== '-');
+  openSheet(w.label, `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pill(w.statut)}<span class="muted">${w.coul ? dot(w.coul) + esc(w.coul) : ''} · n°${w.n} · ${w.stock > 0 ? plural(w.stock, 'bouteille') + ' en cave' : 'épuisé'}</span></div>
+    ${w.manque.length ? `<div class="banner" style="margin-top:10px">À compléter : ${esc(w.manque.join(', '))}</div>` : ''}
+    <dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="btns">${w.stock > 0 ? `<button class="btn pri" data-a="drink" data-n="${w.n}">Déclarer bu / sorti</button>` : ''}
+    <button class="btn" data-a="more" data-n="${w.n}">+ Bouteilles</button><button class="btn" data-a="edit" data-n="${w.n}">Modifier</button></div>`);
+}
+function drinkSheet(n) {
+  const w = W.find(x => x.n === n); if (!w) return;
+  if (w.stock <= 0) { toast('Plus de stock pour ce vin', {err: 1}); return; }
+  openSheet('Déclarer une sortie', `<div class="card" style="margin-bottom:12px"><div style="font-weight:700">${esc(w.label)}</div><div class="muted">${plural(w.stock, 'bouteille')} en cave</div></div>
+  <form data-f="drink" data-n="${n}">
+    <div class="grid3">${fld('qty', 'Quantité', 1, {type: 'number', mode: 'numeric', min: 1, req: 1})}
+      <div class="fld"><label class="f">Type</label><select name="type">${TYPES.map(t => `<option>${t}</option>`).join('')}</select></div>
+      ${fld('date', 'Date', today(), {type: 'date', req: 1})}</div>
+    <div class="grid2">${fld('note', 'Note /10 (facultatif)', '', {type: 'number', step: '0.5', min: 0, mode: 'decimal'})}${fld('occ', 'Occasion / avec qui', '', {list: 'dl-occ'})}</div>
+    ${fld('plat', 'Plat', '')}${fld('com', 'Commentaire de dégustation', '', {area: 1})}
+    <div class="btns"><button class="btn pri" type="submit">Valider</button></div></form>`);
+}
+function moreSheet(n) {
+  const w = W.find(x => x.n === n); if (!w) return;
+  openSheet('Ajouter des bouteilles', `<div class="card" style="margin-bottom:12px"><div style="font-weight:700">${esc(w.label)}</div><div class="muted">Stock actuel : ${w.stock}</div></div>
+  <form data-f="more" data-n="${n}">${fld('k', 'Nombre de bouteilles ajoutées', 1, {type: 'number', mode: 'numeric', min: 1, req: 1})}
+  <p class="muted">Pour corriger un stock erroné, utilise « Modifier » (champ Qté rentrée).</p>
+  <div class="btns"><button class="btn pri" type="submit">Ajouter au stock</button></div></form>`);
+}
+function settingsSheet() {
+  const c = S.cfg;
+  openSheet('Réglages', `<form data-f="cfg">
+    <div class="fld"><label class="f">Code de connexion (coller ici pour remplir les 2 champs suivants)</label><input type="text" name="code" placeholder="coller le code copié depuis un autre appareil" autocomplete="off"></div>
+    ${fld('url', 'Adresse du script Google (se termine par /exec)', c.url, {type: 'url'})}
+    <div class="fld"><label class="f">Clé secrète</label><input type="password" name="key" value="${esc(c.key)}" autocomplete="off"></div>
+    <h2>Règles de dégustation</h2>
+    <div class="grid3">${fld('urg', 'Urgent : années avant la fin', c.urg, {type: 'number', mode: 'numeric', min: 0})}${fld('tol', 'Apogée : tolérance (± ans)', c.tol, {type: 'number', mode: 'numeric', min: 0})}${fld('conv', 'Convives par bouteille', c.conv, {type: 'number', mode: 'numeric', min: 1})}</div>
+    <div class="btns"><button class="btn pri" type="submit">Enregistrer</button><button class="btn" type="button" data-a="test">Tester</button></div>
+    <div class="btns"><button class="btn ghost" type="button" data-a="copycode">Copier mon code de connexion</button><button class="btn ghost" type="button" data-a="clearcache">Vider le cache local</button></div>
+  </form><p class="muted">Ces réglages sont enregistrés sur cet appareil uniquement. Version du site : 1.0</p>`);
+}
+
+/* ============================ actions ============================ */
+function formObj(form) {
+  const fd = new FormData(form), o = {};
+  for (const [k, v] of fd.entries()) { if (k === 'occ' && form.dataset.f === 'wine') (o.occ = o.occ || []).push(v); else o[k] = String(v).trim(); }
+  return o;
+}
+async function busy(btn, fn) {
+  if (btn) btn.disabled = true;
+  try { return await fn(); } catch (e) { toast(e.message, {err: 1}); } finally { if (btn) btn.disabled = false; }
+}
+function wineFields(o) {
+  const n = v => v === '' || v == null ? '' : (isFinite(+v) ? +v : v);
+  return {dom: o.dom || '', cuv: o.cuv || '', coul: o.coul || '', mil: n(o.mil), qin: n(o.qin), empl: o.empl || '', des: n(o.des), apo: n(o.apo), jusq: n(o.jusq),
+    app: o.app || '', reg: o.reg || '', cep: o.cep || '', occ: (o.occ || []).join(', '), acc: o.acc || '', temp: o.temp || '', car: o.car || '',
+    com: o.com || '', garde: n(o.garde), prix: n(o.prix), orig: o.orig || '', date: o.date || ''};
+}
+const handlers = {
+  async wine(form, btn) {
+    const o = formObj(form), f = wineFields(o), n = num(form.dataset.n);
+    if (!f.cuv && !f.dom) return toast('Indique au moins la cuvée', {err: 1});
+    if (!f.coul) return toast('Choisis une couleur', {err: 1});
+    if (!(num(f.qin) >= 0)) return toast('Quantité invalide', {err: 1});
+    await busy(btn, async () => {
+      if (n) { await call('updateWine', {n, fields: f}); closeSheet(); toast('Fiche enregistrée'); return; }
+      const dup = W.find(w => norm(w.dom) === norm(f.dom) && norm(w.cuv) === norm(f.cuv) && String(w.mil) === String(f.mil));
+      if (dup && confirm(`Ce vin existe déjà (n°${dup.n}). OK = ajouter ${f.qin} bouteille(s) à cette ligne. Annuler = créer une nouvelle ligne.`)) {
+        await call('updateWine', {n: dup.n, fields: {qin: dup.qin + num(f.qin)}}); toast(`+${f.qin} bouteille(s) : ${dup.label}`);
+      } else { await call('addWine', {wine: f}); toast('Ajouté : ' + label(f)); }
+      form.reset(); $('#main').scrollTop = 0;
+    });
+  },
+  async drink(form, btn) {
+    const o = formObj(form), n = num(form.dataset.n), id = uid();
+    const entry = {id, n, date: o.date, qty: num(o.qty), type: o.type, note: o.note === '' ? '' : num(o.note), occ: o.occ, plat: o.plat, com: o.com};
+    if (!(entry.qty >= 1)) return toast('Quantité invalide', {err: 1});
+    if (entry.note !== '' && (entry.note < 0 || entry.note > 10)) return toast('La note va de 0 à 10', {err: 1});
+    await busy(btn, async () => {
+      await call('addJournal', {entry}); closeSheet();
+      toast('Santé ! ' + plural(entry.qty, 'bouteille') + ' déclarée' + (entry.qty > 1 ? 's' : ''), {label: 'Annuler', ms: 9000, fn: () => busy(null, async () => { await call('deleteJournal', {id}); toast('Sortie annulée'); })});
+    });
+  },
+  async more(form, btn) {
+    const n = num(form.dataset.n), k = num(formObj(form).k), w = W.find(x => x.n === n);
+    if (!(k >= 1)) return toast('Nombre invalide', {err: 1});
+    await busy(btn, async () => { await call('updateWine', {n, fields: {qin: w.qin + k}}); closeSheet(); toast(`+${k} : ${w.label}`); });
+  },
+  async cfg(form) {
+    const o = formObj(form);
+    S.cfg = {url: o.url.trim(), key: o.key.trim(), urg: num(o.urg) ?? 1, tol: num(o.tol) ?? 1, conv: Math.max(1, num(o.conv) || 3)};
+    localStorage.setItem(LS_CFG, JSON.stringify(S.cfg));
+    closeSheet(); recompute(); render(); toast('Réglages enregistrés');
+    if (configured()) refresh(true);
+  }
+};
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-f]'); if (!f) return;
+  e.preventDefault();
+  const h = handlers[f.dataset.f]; if (h) h(f, f.querySelector('button[type=submit]'));
+});
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-a]'); if (!t) { if (e.target.id === 'overlay') closeSheet(); return; }
+  const a = t.dataset.a, n = num(t.dataset.n);
+  if (a === 'go') go(t.dataset.v);
+  else if (a === 'open') openWine(n);
+  else if (a === 'drink') drinkSheet(n);
+  else if (a === 'more') moreSheet(n);
+  else if (a === 'edit') { const w = W.find(x => x.n === n); openSheet('Modifier la fiche', wineForm(w, 'editform')); }
+  else if (a === 'close') closeSheet();
+  else if (a === 'settings') settingsSheet();
+  else if (a === 'tocompl') { S.f = {q:'', statut:'__c', coul:'', stock:'1', tri:'urg'}; go('cave'); }
+  else if (a === 'toastact') { const el = $('#toast'); el.className = ''; if (el._act) el._act(); }
+  else if (a === 'deljour') { if (confirm('Annuler cette ligne ? Le stock sera recrédité.')) busy(null, async () => { await call('deleteJournal', {id: t.dataset.id}); toast('Ligne supprimée'); }); }
+  else if (a === 'test') {
+    const f = t.closest('form'), o = formObj(f);
+    const old = S.cfg; S.cfg = Object.assign({}, old, {url: o.url, key: o.key});
+    try { const j = await refresh(false); toast(`Connexion OK · ${j.cave.length} vins`); localStorage.setItem(LS_CFG, JSON.stringify(S.cfg)); }
+    catch (err) { S.cfg = old; toast(err.message === 'Hors connexion' ? "Impossible de joindre le script : adresse incorrecte ou déploiement non public" : err.message, {err: 1}); }
+  }
+  else if (a === 'copycode') { try { await navigator.clipboard.writeText(S.cfg.url + '|' + S.cfg.key); toast('Code copié'); } catch (x) { toast('Copie impossible : sélectionne et copie à la main', {err: 1}); } }
+  else if (a === 'clearcache') { localStorage.removeItem(LS_DATA); S.raw = {cave:[],journal:[],ts:null}; recompute(); render(); refresh(true); toast('Cache vidé'); }
+});
+document.addEventListener('input', e => {
+  const id = e.target.id, v = e.target.value;
+  if (id === 'fq') { S.f.q = v; paintCave(); }
+  else if (id === 'fs') { S.f.statut = v; paintCave(); }
+  else if (id === 'fc') { S.f.coul = v; paintCave(); }
+  else if (id === 'fk') { S.f.stock = v; paintCave(); }
+  else if (id === 'ft') { S.f.tri = v; paintCave(); }
+  else if (id === 'so') { S.som.occ = v; paintSom(); }
+  else if (id === 'sc') { S.som.coul = v; paintSom(); }
+  else if (id === 'sp') { S.som.plat = v; paintSom(); }
+  else if (id === 'sv') { S.som.conv = v; paintSom(); }
+  else if (id === 'sm') { S.som.mode = v; paintSom(); }
+  else if (e.target.name === 'code' && v.includes('|')) {
+    const i = v.lastIndexOf('|'), f = e.target.form;
+    f.url.value = v.slice(0, i).trim(); f.key.value = v.slice(i + 1).trim(); e.target.value = '';
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && configured() && !sheetOpen()) refresh(true); });
+window.addEventListener('online', () => { if (configured()) refresh(true); });
+
+/* ============================ démarrage ============================ */
+recompute(); render(); setStatus('');
+if (!configured()) settingsSheet(); else refresh(true);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
