@@ -515,6 +515,7 @@ function updUndoBtn() {
 const rawWine = n => S.raw.cave.find(w => num(w.n) === n);
 const same = (a, b) => String(a == null ? '' : a) === String(b == null ? '' : b);
 function undoValid(c) {
+  if (c.t === 'multi') return c.list.every(undoValid);
   if (c.t === 'wineAdded') return !!rawWine(c.n) && !S.raw.journal.some(j => num(j.n) === c.n);
   if (c.t === 'fields') { const w = rawWine(c.n); return !!w && Object.keys(c.after).every(k => same(w[k], c.after[k])); }
   if (c.t === 'journalAdded') return S.raw.journal.some(j => String(j.id) === String(c.id)) && (!c.n || (rawWine(c.n) && same(rawWine(c.n).empl, c.emplAfter)));
@@ -635,7 +636,7 @@ function vTile() {
 }
 function vCave() {
   const f = S.f, places = [...new Set(W.filter(w => w.stock > 0).flatMap(w => w.places.map(p => baseP(p.lieu))))].sort((a, b) => (PLACES.indexOf(a) + 99 * (PLACES.indexOf(a) < 0)) - (PLACES.indexOf(b) + 99 * (PLACES.indexOf(b) < 0)));
-  return `<h2>Ma cave</h2><div class="filters">
+  return `<h2>Ma cave</h2><div class="btns" style="margin:0 0 10px"><button class="btn sm" data-a="range">⇅ Ranger ma cave</button></div><div class="filters">
     <div class="full"><input type="search" id="fq" placeholder="Rechercher (domaine, cuvée, appellation, cépage…)" value="${esc(f.q)}"></div>
     <select id="fs"><option value="">Tous les statuts</option>${STATUTS.filter(s => s !== 'Épuisé').map(s => `<option ${f.statut === s ? 'selected' : ''}>${s}</option>`).join('')}<option value="__c" ${f.statut === '__c' ? 'selected' : ''}>À compléter</option></select>
     <select id="fc"><option value="">Toutes les couleurs</option>${COULEURS.map(c => `<option ${f.coul === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
@@ -787,17 +788,13 @@ function vInd() {
     return `<g data-a="regfilter" data-k="${esc(k)}"><circle class="bub" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(k)} : ${regs[k]}</title></circle><text x="${x.toFixed(1)}" y="${(y + 1.2).toFixed(1)}">${regs[k]}</text></g>`;
   }).join('');
   const regItems = Object.entries(regs).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, n, 'var(--acc)', k]);
-  const places = {};
-  st.forEach(w => { const ps = w.places; if (!ps.length) places['Non renseigné'] = (places['Non renseigné'] || 0) + w.stock; else if (ps.length === 1) { const k = baseP(ps[0].lieu); places[k] = (places[k] || 0) + w.stock; } else ps.forEach(p => { const k = p.qty != null ? baseP(p.lieu) : 'Répartition à préciser'; places[k] = (places[k] || 0) + (p.qty != null ? p.qty : 0); }); });
-  const plItems = Object.entries(places).sort((a, b) => (PLACES.indexOf(a[0]) + 99 * (PLACES.indexOf(a[0]) < 0)) - (PLACES.indexOf(b[0]) + 99 * (PLACES.indexOf(b[0]) < 0))).filter(x => x[1] > 0).map(([k, n]) => [k, n, 'var(--acc)']);
   return `<h2>Indicateurs <span style="text-transform:none;letter-spacing:0">· ${plural(total, 'bouteille')} en cave</span></h2>
   <div class="card"><div class="sec" style="margin-top:0">Par statut</div>${bars(['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue'].map(s => [s, by(s), STAT_COLOR[s]]).filter(x => x[1] > 0))}</div>
   <div class="card" style="margin-top:10px"><div class="sec" style="margin-top:0">Par couleur</div>${stackBar(colorItems(st))}</div>
   <h2>Où sont mes vins ?</h2>
   <div class="card mapbox"><svg viewBox="-2 -2 108 104" role="img" aria-label="Carte des régions"><polygon class="fr" points="${poly(FRANCE)}"/><polygon class="fr" points="${poly(CORSE)}"/>${bubbles}</svg>
     <div class="muted" style="text-align:center;margin-top:2px">Taille du point = nombre de bouteilles · touche un point pour filtrer la cave</div></div>
-  <div class="card" style="margin-top:10px">${bars(regItems, 'regfilter')}${Object.keys(foreign).length ? `<div class="muted" style="margin-top:6px">Étranger : ${esc(Object.entries(foreign).map(([k, n]) => k + ' ×' + n).join(', '))}</div>` : ''}${unknown ? `<div class="muted" style="margin-top:6px">Région non renseignée : ${unknown} bouteille(s)</div>` : ''}</div>
-  <h2>Par étage</h2><div class="card">${bars(plItems)}</div>`;
+  <div class="card" style="margin-top:10px">${bars(regItems, 'regfilter')}${Object.keys(foreign).length ? `<div class="muted" style="margin-top:6px">Étranger : ${esc(Object.entries(foreign).map(([k, n]) => k + ' ×' + n).join(', '))}</div>` : ''}${unknown ? `<div class="muted" style="margin-top:6px">Région non renseignée : ${unknown} bouteille(s)</div>` : ''}</div>`;
 }
 
 /* ============================ fiche ============================ */
@@ -875,7 +872,7 @@ function settingsSheet() {
   <h2>Mise à jour de la cave</h2>
   <p class="muted" style="margin-top:0">Convertit les occasions vers les nouvelles catégories et les niveaux vers les étages dans le Sheet, avec une sauvegarde automatique de l'onglet Cave.</p>
   <div class="btns" style="margin-top:6px"><button class="btn" data-a="migprev">Préparer la mise à jour…</button></div>
-  <p class="muted">Recherche web : ${S.web ? 'activée (clé détectée dans le script)' : 'non activée — le site utilise sa base interne (estimations). Pour l\'activer, ajoute ANTHROPIC_KEY dans les propriétés du script.'}<br>Version du site : 2.1</p>`);
+  <p class="muted">Recherche web : ${S.web ? 'activée (clé détectée dans le script)' : 'non activée — le site utilise sa base interne (estimations). Pour l\'activer, ajoute ANTHROPIC_KEY dans les propriétés du script.'}<br>Version du site : 2.3</p>`);
 }
 function migPlan() {
   const ups = [], shown = [];
@@ -898,6 +895,80 @@ function migSheet() {
     ${f.occ !== undefined ? `<div><span class="a">Occasions :</span> ${esc(rawOcc || '—')} → <b>${esc(f.occ || '—')}</b> <span class="a">(${src})</span></div>` : ''}
     ${f.empl !== undefined ? `<div><span class="a">Emplacement :</span> ${esc(rawEmpl || '—')} → <b>${esc(f.empl || '—')}</b></div>` : ''}</div>`).join('')}</div>
   <div class="btns"><button class="btn pri" data-a="migapply">Sauvegarder et appliquer</button><button class="btn" data-a="close">Annuler</button></div>`);
+}
+
+/* ============================ ranger la cave ============================ */
+// Bouteilles par étage, du bas vers le haut : à ajuster ici si tu déplaces une clayette.
+const CAPA = {'Rez-de-chaussée': 7, 'Étage 1': 12, 'Étage 2': 21, 'Étage 3': 21, 'Étage 4': 12};
+const HAUT = 'Étage 4', HORS_CAVE = ['Réfrigérateur', 'Garage'];
+function rangePlan() {
+  const Y = new Date().getFullYear(), et = Object.keys(CAPA), occ = {}, bt = [], skip = [], moves = [];
+  et.forEach(f => occ[f] = 0);
+  for (const w of W) {
+    if (w.stock <= 0) continue;
+    const ps = w.places.length === 1 ? [{lieu: w.places[0].lieu, qty: w.stock}] : w.places;
+    if (!ps.length || ps.some(p => p.qty == null) || sum(ps.map(p => p.qty)) !== w.stock) { skip.push(w); continue; }
+    ps.forEach(p => { const f = baseP(p.lieu); if (f in occ) for (let i = 0; i < p.qty; i++) { occ[f]++; bt.push({w, lieu: p.lieu, f}); } });
+  }
+  const move = (b, to, k) => {
+    occ[b.f]--; if (to in occ) occ[to]++;
+    const m = moves.find(x => x.w === b.w && x.lieu === b.lieu && x.to === to);
+    if (m) m.q++; else moves.push({w: b.w, lieu: b.lieu, to, k, q: 1});
+  };
+  const lim = b => b.w.jusq === null ? 9999 : b.w.jusq;
+  bt.filter(b => b.w.coul === 'Pétillant').forEach(b => move(b, '', 'hors'));
+  const cave = bt.filter(b => b.w.coul !== 'Pétillant');
+  // en haut : les vins prêts dont la fin de fenêtre est la plus proche (2 ans au plus) ; à égalité, on ne bouge pas ceux qui y sont déjà
+  const top = cave.filter(b => READY.includes(b.w.statut) && lim(b) <= Y + 2)
+    .sort((a, b) => lim(a) - lim(b) || (b.f === HAUT) - (a.f === HAUT) || a.w.n - b.w.n).slice(0, CAPA[HAUT]);
+  const up = top.filter(b => b.f !== HAUT);
+  const down = cave.filter(b => b.f === HAUT && !top.includes(b)).sort((a, b) => lim(b) - lim(a) || a.w.n - b.w.n)
+    .slice(0, Math.max(0, occ[HAUT] + up.length - CAPA[HAUT]));
+  up.forEach(b => move(b, HAUT, 'haut'));
+  // en bas : la garde longue (6 ans et plus) au plus bas, le reste au plus haut possible sous l'étage du haut
+  down.forEach(b => {
+    const bas = et.filter(f => f !== HAUT), ordre = lim(b) >= Y + 6 ? bas : bas.slice().reverse();
+    move(b, ordre.find(f => occ[f] < CAPA[f]) || bas.slice().sort((x, y) => (occ[x] - CAPA[x]) - (occ[y] - CAPA[y]))[0], 'bas');
+  });
+  return {moves, skip, occ};
+}
+function rangeSheet() {
+  const p = rangePlan(); S.range = p.moves;
+  const line = (m, i) => `<label class="chg" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-rg="${i}" style="width:20px;height:20px;flex:none;margin:1px 0 0">
+    <span><b>${esc(m.w.label)}</b>${m.q > 1 ? ' × ' + m.q : ''}<br><span class="a">${esc(m.lieu)} →</span> <b>${m.k === 'hors' ? 'hors de la cave' : esc(m.to)}</b> <span class="a">· ${esc(limitTxt(m.w))}</span>${m.w.apo !== null && m.w.jusq !== null && m.w.apo > m.w.jusq ? '<br><span style="color:var(--danger)">Dates incohérentes : vérifie la fiche avant de déplacer</span>' : ''}</span></label>`;
+  const sec = (k, t, x) => { const l = p.moves.map((m, i) => m.k === k ? line(m, i) : '').join(''); return l ? `<div class="sec">${t}</div><div class="card">${x || ''}${l}</div>` : ''; };
+  const nb = sum(p.moves.map(m => m.q));
+  const note = p.skip.length ? `<div class="banner">Emplacement à préciser, non pris en compte : ${esc(p.skip.map(w => w.label).join(', '))}</div>` : '';
+  if (!nb) { openSheet('Ranger ma cave', note + '<div class="empty">Rien à déplacer ✓</div>'); return; }
+  openSheet('Ranger ma cave', `<p style="margin-top:0">${plural(nb, 'bouteille')} à déplacer. Sors-les toutes d'abord, puis range-les. Coche ce qui est fait.</p>${note}
+    ${sec('hors', 'Pétillants à sortir', `<div style="margin-bottom:6px"><label class="f">Destination</label><select id="rgto">${HORS_CAVE.map(o => `<option>${o}</option>`).join('')}</select></div>`)}
+    ${sec('bas', 'À descendre')}${sec('haut', "À monter à l'" + HAUT.toLowerCase())}
+    <div class="sec">Après rangement</div><div class="chips">${Object.keys(CAPA).reverse().map(f => `<span class="chip">${esc(shortPlace(f))} · <b>${p.occ[f]}</b>/${CAPA[f]}</span>`).join('')}</div>
+    <div class="btns"><button class="btn" data-a="rangeall">Tout cocher</button><button class="btn pri" data-a="rangeok">Enregistrer</button></div>`);
+}
+async function rangeApply() {
+  const sel = [...document.querySelectorAll('input[data-rg]:checked')].map(i => S.range[+i.dataset.rg]);
+  if (!sel.length) throw new Error('Coche au moins un déplacement');
+  const hors = $('#rgto') ? $('#rgto').value : '';
+  await refresh(false);
+  const avant = [], apres = [];
+  for (const w0 of new Set(sel.map(m => m.w))) {
+    const w = W.find(x => x.n === w0.n);
+    if (!w || w.emplTxt !== w0.emplTxt || w.stock !== w0.stock) throw new Error('La cave a changé entre-temps : rouvre « Ranger ma cave »');
+    const arr = w.places.length === 1 ? [{lieu: w.places[0].lieu, qty: w.stock}] : w.places.map(p => Object.assign({}, p));
+    for (const m of sel.filter(x => x.w === w0)) {
+      const to = m.to || hors, dst = arr.find(p => baseP(p.lieu) === to);
+      arr.find(p => p.lieu === m.lieu).qty -= m.q;
+      if (dst) dst.qty += m.q; else arr.push({lieu: to, qty: m.q});
+    }
+    const raw = rawWine(w.n).empl;
+    avant.push({n: w.n, fields: {empl: raw == null ? '' : raw}});
+    apres.push({n: w.n, fields: {empl: fmtEmpl(arr.filter(p => p.qty > 0))}});
+  }
+  await batch([{action: 'bulkUpdate', updates: apres}]);
+  const nb = plural(sum(sel.map(m => m.q)), 'bouteille');
+  pushUndo({label: `rangement (${nb})`, ops: [{action: 'bulkUpdate', updates: avant}], check: {t: 'multi', list: apres.map(u => ({t: 'fields', n: u.n, after: u.fields}))}});
+  closeSheet(); toast('Rangement enregistré : ' + nb);
 }
 
 /* ============================ actions ============================ */
@@ -1083,6 +1154,9 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'regfilter') { S.f = {q:'', statut:'', coul:'', stock:'1', tri:'urg', ou:'', reg: t.dataset.k}; go('cave'); }
   else if (a === 'clrreg') { S.f.reg = ''; render(); }
+  else if (a === 'range') rangeSheet();
+  else if (a === 'rangeall') document.querySelectorAll('input[data-rg]').forEach(i => { i.checked = true; });
+  else if (a === 'rangeok') busy(t, rangeApply);
   else if (a === 'migprev') migSheet();
   else if (a === 'migapply') {
     const {ups} = migPlan(); t.disabled = true;
