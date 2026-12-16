@@ -164,6 +164,9 @@ details summary{cursor:pointer;color:var(--acc);font-weight:700;padding:6px 0}
 .mapbox .fr{fill:var(--in);stroke:var(--line);stroke-width:.6}
 .mapbox .bub{fill:var(--acc);fill-opacity:.78;stroke:var(--card);stroke-width:.6;cursor:pointer}
 .mapbox text{font-family:inherit;font-size:3.3px;font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none}
+.mapbox text.nm{fill:var(--ink)}
+.mapbox text.vt{fill:var(--mid);font-weight:400}
+.mapbox .vil{fill:var(--mid)}
 #overlay{position:fixed;inset:0;background:rgba(10,15,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
 #overlay.on{display:flex}
 #sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
@@ -242,7 +245,8 @@ const S = {
   raw: JSON.parse(localStorage.getItem(LS_DATA) || 'null') || {cave:[],journal:[],ts:null},
   view: 'home', tile: 'total', back: 'home', web: false, queue: null,
   status: '', statusErr: false,
-  f: {q:'',statut:'',coul:'',stock:'1',tri:'urg',ou:'',reg:''},
+  f: {q:'',statut:'',coul:'',stock:'1',tri:'urg',ou:'',reg:'',app:''},
+  map: '', // région affichée en détail dans les Indicateurs
   som: {mode:'som', occ:[], coul:'', plat:'', conv:'', prio:'Équilibré'},
   sur: {n:null, seen:[], coul:'', seed:0, web:null},
   undo: JSON.parse(localStorage.getItem(LS_UNDO) || '[]')
@@ -516,6 +520,7 @@ const rawWine = n => S.raw.cave.find(w => num(w.n) === n);
 const same = (a, b) => String(a == null ? '' : a) === String(b == null ? '' : b);
 function undoValid(c) {
   if (c.t === 'multi') return c.list.every(undoValid);
+  if (c.t === 'jour') { const j = jourDe(c.id); return !!j && Object.keys(c.after).every(k => same(j[k], c.after[k])); }
   if (c.t === 'wineAdded') return !!rawWine(c.n) && !S.raw.journal.some(j => num(j.n) === c.n);
   if (c.t === 'fields') { const w = rawWine(c.n); return !!w && Object.keys(c.after).every(k => same(w[k], c.after[k])); }
   if (c.t === 'journalAdded') return S.raw.journal.some(j => String(j.id) === String(c.id)) && (!c.n || (rawWine(c.n) && same(rawWine(c.n).empl, c.emplAfter)));
@@ -607,6 +612,7 @@ function vHome() {
     ${tile('total', total, 'bouteilles en cave')}${tile('ready', ready, 'prêtes à boire')}
     ${tile('urgent', by('Urgent') + by('Dépassé'), 'urgentes ou dépassées', 'warn')}${tile('apogee', by('Apogée'), "à l'apogée maintenant")}
     ${tile('young', by('Trop jeune'), 'trop jeunes, à garder')}${tile('compl', compl, 'fiches à compléter')}</div>
+  ${aNoter()}${planCard()}
   <h2>À boire en priorité</h2>${prio.length ? prio.map(w => row(w, limitTxt(w))).join('') : '<div class="empty">Rien d\'urgent.</div>'}
   <h2>Répartition par statut</h2><div class="card">${bars(['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue'].map(s => [s, by(s), STAT_COLOR[s]]).filter(x => x[1] > 0))}</div>
   <h2>Répartition par couleur</h2><div class="card">${bars(colorItems(st).filter(x => x[1] > 0))}</div>`;
@@ -643,13 +649,13 @@ function vCave() {
     <select id="fo"><option value="">Tous les étages</option>${places.map(p => `<option ${f.ou === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
     <select id="fk"><option value="1" ${f.stock === '1' ? 'selected' : ''}>En stock</option><option value="0" ${f.stock === '0' ? 'selected' : ''}>Avec les épuisés</option></select>
     <select id="ft" class="full"><option value="urg" ${f.tri === 'urg' ? 'selected' : ''}>Tri : à boire d'abord</option><option value="nom" ${f.tri === 'nom' ? 'selected' : ''}>Tri : domaine A→Z</option><option value="mil" ${f.tri === 'mil' ? 'selected' : ''}>Tri : millésime</option><option value="rec" ${f.tri === 'rec' ? 'selected' : ''}>Tri : derniers ajoutés</option></select>
-  </div>${f.reg ? `<div class="chips" style="margin-bottom:10px"><span class="chip acc">Région : ${esc(f.reg)}</span><button class="btn ghost sm" data-a="clrreg">Retirer</button></div>` : ''}<div id="clist"></div>`;
+  </div>${f.reg ? `<div class="chips" style="margin-bottom:10px"><span class="chip acc">Région : ${esc(f.reg)}${f.app ? ' · ' + esc(appNom((W.find(w => appKey(w.app) === f.app) || {}).app)) : ''}</span><button class="btn ghost sm" data-a="clrreg">Retirer</button></div>` : ''}<div id="clist"></div>`;
 }
 function paintCave() {
   const f = S.f, q = norm(f.q);
   let l = W.filter(w => (f.stock === '0' || w.stock > 0)
     && (!f.statut || (f.statut === '__c' ? w.manque.length : w.statut === f.statut))
-    && (!f.coul || w.coul === f.coul) && (!f.ou || w.places.some(p => baseP(p.lieu) === f.ou)) && (!f.reg || w.regC === f.reg || (f.reg === 'Étranger' && w.regC === 'Étranger'))
+    && (!f.coul || w.coul === f.coul) && (!f.ou || w.places.some(p => baseP(p.lieu) === f.ou)) && (!f.reg || w.regC === f.reg || (f.reg === 'Étranger' && w.regC === 'Étranger')) && (!f.app || appKey(w.app) === f.app)
     && (!q || norm([w.dom, w.cuv, w.app, w.reg, w.cep, w.mil, w.coul, w.emplTxt, w.occL.join(' ')].join(' ')).includes(q)));
   const cmp = {urg: (a, b) => (a.jusq == null ? 9999 : a.jusq) - (b.jusq == null ? 9999 : b.jusq) || a.n - b.n,
     nom: (a, b) => (a.dom || a.cuv).localeCompare(b.dom || b.cuv, 'fr'),
@@ -774,7 +780,7 @@ function vJour() {
     const meta = [j.occ, j.plat && 'Plat : ' + j.plat, j.com].filter(Boolean).join('\n');
     return `<div class="jr"><div class="d">${j.date ? fmtDate(j.date) : 'avant V4'}</div><div class="m"><div class="t">${esc(w ? w.label : j.vin || ('n°' + j.n))}</div>
       <div class="s">× ${esc(j.qty)} · ${esc(j.type)}${num(j.note) !== null ? ' · ★ ' + esc(j.note) + '/10' : ''}</div>${meta ? `<div class="s">${esc(meta)}</div>` : ''}</div>
-      ${j.id ? `<button data-a="deljour" data-id="${esc(j.id)}" aria-label="Annuler cette ligne" title="Annuler cette ligne">⌫</button>` : ''}</div>`;
+      ${j.id ? `<button data-a="editjour" data-id="${esc(j.id)}" aria-label="Noter ou modifier" title="Noter ou modifier">✎</button><button data-a="deljour" data-id="${esc(j.id)}" aria-label="Annuler cette ligne" title="Annuler cette ligne">⌫</button>` : ''}</div>`;
   }).join('') : '<div class="empty">Aucune sortie enregistrée.</div>');
 }
 function vInd() {
@@ -785,16 +791,122 @@ function vInd() {
   const mx = Math.max(1, ...Object.entries(regs).filter(([k]) => REG[k]).map(e => e[1]));
   const bubbles = Object.entries(REG).filter(([k]) => regs[k]).map(([k, p]) => {
     const [x, y] = proj(p), r = 2 + 5.2 * Math.sqrt(regs[k] / mx);
-    return `<g data-a="regfilter" data-k="${esc(k)}"><circle class="bub" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(k)} : ${regs[k]}</title></circle><text x="${x.toFixed(1)}" y="${(y + 1.2).toFixed(1)}">${regs[k]}</text></g>`;
+    return `<g data-a="regzoom" data-k="${esc(k)}"><circle class="bub" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(k)} : ${regs[k]}</title></circle><text x="${x.toFixed(1)}" y="${(y + 1.2).toFixed(1)}">${regs[k]}</text></g>`;
   }).join('');
   const regItems = Object.entries(regs).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, n, 'var(--acc)', k]);
   return `<h2>Indicateurs <span style="text-transform:none;letter-spacing:0">· ${plural(total, 'bouteille')} en cave</span></h2>
   <div class="card"><div class="sec" style="margin-top:0">Par statut</div>${bars(['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue'].map(s => [s, by(s), STAT_COLOR[s]]).filter(x => x[1] > 0))}</div>
   <div class="card" style="margin-top:10px"><div class="sec" style="margin-top:0">Par couleur</div>${stackBar(colorItems(st))}</div>
-  <h2>Où sont mes vins ?</h2>
-  <div class="card mapbox"><svg viewBox="-2 -2 108 104" role="img" aria-label="Carte des régions"><polygon class="fr" points="${poly(FRANCE)}"/><polygon class="fr" points="${poly(CORSE)}"/>${bubbles}</svg>
-    <div class="muted" style="text-align:center;margin-top:2px">Taille du point = nombre de bouteilles · touche un point pour filtrer la cave</div></div>
-  <div class="card" style="margin-top:10px">${bars(regItems, 'regfilter')}${Object.keys(foreign).length ? `<div class="muted" style="margin-top:6px">Étranger : ${esc(Object.entries(foreign).map(([k, n]) => k + ' ×' + n).join(', '))}</div>` : ''}${unknown ? `<div class="muted" style="margin-top:6px">Région non renseignée : ${unknown} bouteille(s)</div>` : ''}</div>`;
+  <h2 id="carte">Où sont mes vins ?</h2>
+  ${S.map && regs[S.map] && REG[S.map] ? mapZoom(S.map, st) : `<div class="card mapbox"><svg viewBox="-2 -2 108 104" role="img" aria-label="Carte des régions"><polygon class="fr" points="${poly(FRANCE)}"/><polygon class="fr" points="${poly(CORSE)}"/>${bubbles}</svg>
+    <div class="muted" style="text-align:center;margin-top:2px">Taille du point = nombre de bouteilles · touche une région pour zoomer</div></div>
+  <div class="card" style="margin-top:10px">${bars(regItems, 'regfilter')}${Object.keys(foreign).length ? `<div class="muted" style="margin-top:6px">Étranger : ${esc(Object.entries(foreign).map(([k, n]) => k + ' ×' + n).join(', '))}</div>` : ''}${unknown ? `<div class="muted" style="margin-top:6px">Région non renseignée : ${unknown} bouteille(s)</div>` : ''}</div>`}`;
+}
+
+/* ---- carte détaillée : appellations (positions approximatives [motif, longitude, latitude], du plus précis au plus général) ---- */
+const APPS = {
+  'Bordeaux': [['estephe',-.77,45.26],['pauillac',-.75,45.2],['saint.julien',-.74,45.16],['margaux',-.67,45.04],['moulis|listrac',-.78,45.07],['haut.medoc',-.73,45.11],['medoc',-.93,45.33],['blaye',-.57,45.17],['bourg',-.54,45.04],['fronsac',-.27,44.93],['pomerol',-.2,44.94],['emilion',-.15,44.89],['castillon',-.04,44.86],['pessac',-.62,44.8],['graves',-.5,44.65],['sauternes|barsac',-.34,44.55],['entre.deux.mers',-.2,44.7]],
+  'Vallée de la Loire': [['muscadet',-1.4,47.1],['anjou.villages',-.43,47.32],['layon',-.65,47.24],['savennieres',-.66,47.38],['saumur',-.05,47.22],['anjou',-.55,47.43],['chinon',.24,47.17],['bourgueil',.17,47.28],['vouvray|montlouis',.8,47.4],['touraine',1.1,47.35],['cheverny',1.46,47.5],['sancerre',2.84,47.33],['pouilly',2.96,47.28],['menetou',2.49,47.23],['quincy|reuilly',2.1,47.1]],
+  'Vallée du Rhône': [['rotie',4.8,45.49],['condrieu',4.77,45.45],['saint.joseph',4.79,45.2],['crozes',4.88,45.1],['hermitage',4.84,45.07],['cornas|peray',4.85,44.96],['chateauneuf',4.83,44.06],['gigondas',5,44.17],['vacqueyras',4.98,44.13],['rasteau|cairanne',4.95,44.23],['lirac|tavel',4.7,44.03],['ventoux',5.15,44.05],['luberon',5.35,43.8],['nimes',4.4,43.75],['uzes',4.42,44.01],['\\bdie\\b',5.37,44.75],['drome',5.1,44.75],['rhone',4.75,44.3]],
+  'Languedoc-Roussillon': [['frontignan',3.75,43.45],['corbieres',2.75,43.08],['minervois',2.65,43.33],['fitou',2.95,42.92],['faugeres',3.19,43.57],['chinian',2.95,43.42],['picpoul',3.57,43.42],['saint.loup',3.83,43.78],['larzac',3.5,43.73],['la clape',3.1,43.17],['limoux',2.22,43.06],['malepere',2.25,43.15],['cabardes',2.35,43.3],['maury',2.59,42.81],['banyuls|collioure',3.1,42.5],['roussillon|rivesaltes',2.85,42.72],['herault',3.4,43.6]],
+  'Sud-Ouest': [['madiran|pacherenc',-.06,43.55],['pecharmant',.52,44.87],['monbazillac',.49,44.79],['bergerac',.42,44.84],['cahors',1.3,44.48],['gaillac',1.9,43.9],['fronton',1.4,43.85],['jurancon',-.4,43.27],['irouleguy',-1.3,43.18],['buzet',.3,44.25],['marmand',.15,44.5],['duras',.18,44.68],['gascogne',.2,43.85]],
+  'Bourgogne': [['chablis',3.8,47.82],['gevrey|chambertin',4.97,47.23],['chambolle|morey',4.95,47.19],['vosne|romanee',4.95,47.16],['nuits',4.95,47.12],['corton',4.86,47.07],['pommard|volnay',4.79,47],['meursault',4.77,46.98],['montrachet',4.74,46.94],['beaune',4.84,47.03],['rully|mercurey|givry',4.74,46.83],['fuisse|veran',4.73,46.28],['macon|vire',4.8,46.35],['morgon|brouilly|chiroubles|regnie',4.66,46.14],['fleurie|moulin.a.vent|julienas|chenas|saint.amour',4.71,46.21],['beaujolais',4.6,45.98]],
+  'Provence': [['bandol',5.75,43.14],['cassis',5.54,43.21],['aix',5.4,43.6],['baux',4.8,43.74],['provence',6.2,43.4]],
+  'Jura': [['arbois',5.77,46.9],['chalon',5.63,46.75]], 'Savoie-Bugey': [['bugey',5.6,45.8],['savoie',6,45.52]],
+  'Corse': [['patrimonio',9.36,42.7],['ajaccio',8.75,41.95]], 'Alsace': [['alsace|cremant',7.35,48.15]]
+};
+const VILLES = [['Bordeaux',-.58,44.84],['Libourne',-.24,44.91],['Bergerac',.48,44.85],['Pau',-.37,43.3],['Toulouse',1.44,43.6],['Nantes',-1.55,47.22],['Angers',-.55,47.47],['Tours',.69,47.39],['Bourges',2.4,47.08],['Lyon',4.84,45.76],['Valence',4.89,44.93],['Avignon',4.81,43.95],['Nîmes',4.36,43.84],['Montpellier',3.88,43.61],['Narbonne',3,43.18],['Perpignan',2.9,42.7],['Marseille',5.37,43.3],['Toulon',5.93,43.12],['Reims',4.03,49.26],['Épernay',3.96,49.04],['Dijon',5.04,47.32],['Mâcon',4.83,46.31],['Colmar',7.36,48.08],['Strasbourg',7.75,48.58],['Ajaccio',8.74,41.92],['Bastia',9.45,42.7]];
+const appNom = s => {
+  let t = String(s || '').replace(/\b(AOP|AOC|IGP)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+  if (!t || t === '-') return 'Sans appellation';
+  if (t.length > 4 && t === t.toUpperCase()) t = t.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/([\s-])(Du|De|La|Le|Les|Des)(?=[\s-])/g, m => m.toLowerCase());
+  return t;
+};
+const appKey = s => norm(appNom(s)).replace(/[^a-z0-9]+/g, ' ').trim();
+function mapZoom(reg, st) {
+  const ws = st.filter(w => w.regC === reg), total = sum(ws.map(w => w.stock)), g = {}, pts = {};
+  ws.forEach(w => { const k = appKey(w.app); (g[k] = g[k] || {k, nom: appNom(w.app), n: 0}).n += w.stock; });
+  const items = Object.values(g).sort((a, b) => b.n - a.n), hors = [];
+  for (const it of items) {
+    const i = (APPS[reg] || []).findIndex(a => new RegExp(a[0]).test(it.k));
+    if (i < 0) { hors.push(it); continue; }
+    const p = pts[i]; if (p) { p.n += it.n; p.k = ''; } else { const [x, y] = proj(APPS[reg][i].slice(1)); pts[i] = {x, y, n: it.n, nom: it.nom, k: it.k}; }
+  }
+  const P = Object.values(pts).sort((a, b) => b.n - a.n);
+  if (!P.length) { const [x, y] = proj(REG[reg]); P.push({x, y, n: total, nom: reg, k: ''}); } // aucune appellation située : un seul point pour la région
+  const xs = P.map(p => p.x), ys = P.map(p => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const size = Math.max(9, (x1 - x0) * 1.5, (y1 - y0) * 1.5), u = size / 108, vx = (x0 + x1) / 2 - size / 2, vy = (y0 + y1) / 2 - size / 2;
+  const mx = Math.max(1, ...P.map(p => p.n)), f = v => v.toFixed(2);
+  P.forEach(p => { p.r = (3.2 + 4.3 * Math.sqrt(p.n / mx)) * u; });
+  const boxes = P.map(p => [p.x - p.r, p.y - p.r, p.x + p.r, p.y + p.r]);
+  // un nom n'est écrit que s'il ne chevauche rien : la liste sous la carte les donne tous
+  const nom = (t, x, y, fs) => { const l = t.length * fs * .56, b = [x - l / 2, y - fs, x + l / 2, y + fs * .3];
+    if (b[0] < vx || b[2] > vx + size || b[3] > vy + size || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return false; boxes.push(b); return true; };
+  const bub = P.map(p => `<g data-a="appfilter" data-k="${esc(reg + '|' + p.k)}"><circle class="bub" style="stroke-width:${f(.6 * u)}" cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.r)}"><title>${esc(p.nom)} : ${p.n}</title></circle><text style="font-size:${f(3.6 * u)}px" x="${f(p.x)}" y="${f(p.y + 1.25 * u)}">${p.n}</text></g>`).join('');
+  const lab = P.map(p => {
+    const d = p.r + (p.nom.length * 3.3 * .28 + 1.5) * u, m = p.y + 1.1 * u;
+    const c = [[p.x, p.y + p.r + 3.8 * u], [p.x, p.y - p.r - 1.2 * u], [p.x + d, m], [p.x - d, m]].find(v => nom(p.nom, v[0], v[1], 3.3 * u));
+    return c ? `<text class="nm" style="font-size:${f(3.3 * u)}px" x="${f(c[0])}" y="${f(c[1])}">${esc(p.nom)}</text>` : '';
+  }).join('');
+  const vil = VILLES.map(([t, lo, la]) => { const [x, y] = proj([lo, la]); return x > vx && x < vx + size && y > vy && y < vy + size && nom(t, x, y - 1.4 * u, 2.7 * u) ? `<circle class="vil" cx="${f(x)}" cy="${f(y)}" r="${f(.6 * u)}"/><text class="vt" style="font-size:${f(2.7 * u)}px" x="${f(x)}" y="${f(y - 1.4 * u)}">${esc(t)}</text>` : ''; }).join('');
+  return `<button class="back" data-a="regzoom" data-k="">‹ Toute la France</button>
+  <div class="card mapbox"><div class="sec" style="margin-top:0">${esc(reg)} · ${plural(total, 'bouteille')}</div><svg viewBox="${f(vx)} ${f(vy)} ${f(size)} ${f(size)}" role="img" aria-label="Carte : ${esc(reg)}"><g style="stroke-width:${f(.6 * u)}"><polygon class="fr" style="stroke-width:inherit" points="${poly(FRANCE)}"/><polygon class="fr" style="stroke-width:inherit" points="${poly(CORSE)}"/></g>${vil}${bub}${lab}</svg>
+    <div class="muted" style="text-align:center;margin-top:6px">Positions approximatives · touche une appellation pour voir ses vins</div></div>
+  <div class="card" style="margin-top:10px">${bars(items.map(i => [i.nom, i.n, 'var(--acc)', reg + '|' + i.k]), 'appfilter')}${hors.length ? `<div class="muted" style="margin-top:6px">Non situé sur la carte : ${esc(hors.map(h => h.nom).join(', '))}</div>` : ''}</div>
+  <div class="btns"><button class="btn" data-a="regfilter" data-k="${esc(reg)}">Voir tous les vins de la région</button></div>`;
+}
+
+/* ---- rythme : combien ouvrir dans l'année pour finir chaque lot à temps ---- */
+function planAnnee() {
+  const d = new Date(), Y = d.getFullYear(), P = d.getMonth() >= 10 ? Y + 1 : Y; // dès novembre, on prépare l'année suivante
+  const sorties = {};
+  S.raw.journal.forEach(j => { if (String(j.date || '').slice(0, 4) === String(P)) sorties[num(j.n)] = (sorties[num(j.n)] || 0) + (num(j.qty) || 0); });
+  const l = [];
+  for (const w of W) {
+    if (w.stock <= 0 || w.jusq === null || (w.des !== null && w.des > P) || w.statut === 'Dates à vérifier') continue;
+    const fait = sorties[w.n] || 0, rythme = (w.stock + fait) / Math.max(1, w.jusq - P + 1);
+    if (rythme < 1) continue;
+    const q = Math.min(w.stock, Math.ceil(rythme) - fait);
+    if (q > 0) l.push({w, q, fait});
+  }
+  return {P, l: l.sort((a, b) => a.w.jusq - b.w.jusq || b.q - a.q)};
+}
+function planCard() {
+  const {P, l} = planAnnee(), tot = sum(l.map(x => x.q)); if (!tot) return '';
+  const lots = l.filter(x => x.w.stock > 1), seuls = l.length - lots.length;
+  return `<h2>À ouvrir en ${P} · ${plural(tot, 'bouteille')}</h2><div class="card">${lots.map(({w, q, fait}) => `<div class="chg" data-a="open" data-n="${w.n}" style="cursor:pointer"><b>${q} ×</b> ${esc(w.cuv || w.dom)}${w.mil !== '' && w.mil !== '-' ? ' ' + esc(w.mil) : ''} <span class="a">· ${w.stock} en cave, ${esc(limitTxt(w))}${fait ? ` · déjà ${fait} en ${P}` : ''}</span></div>`).join('')}${seuls ? `<div class="chg a">${lots.length ? '+ ' : ''}${plural(seuls, 'bouteille')} à l'unité à finir d'ici fin ${P}</div>` : ''}</div>`;
+}
+
+/* ---- noter une sortie après coup ---- */
+const jourDe = id => S.raw.journal.find(j => String(j.id) === String(id));
+function aNoter() {
+  const lim = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+  const l = S.raw.journal.filter(j => j.id && j.type === 'Bu' && num(j.note) === null && String(j.date || '') >= lim).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
+  return l.length ? `<h2>À noter</h2><div class="card">${l.map(j => { const w = W.find(x => x.n === num(j.n)); return `<div class="chg" data-a="editjour" data-id="${esc(j.id)}" style="cursor:pointer">☆ <b>${esc(w ? w.label : j.vin)}</b> <span class="a">· bu le ${esc(fmtDate(j.date))}</span></div>`; }).join('')}</div>` : '';
+}
+function jourSheet(id) {
+  const j = jourDe(id); if (!j) return;
+  const w = W.find(x => x.n === num(j.n));
+  openSheet('Noter la bouteille', `<div class="card" style="margin-bottom:12px"><div style="font-weight:700">${esc(w ? w.label : j.vin)}</div><div class="muted">× ${esc(j.qty)} · ${esc(j.type)}${j.date ? ' · ' + esc(fmtDate(j.date)) : ''}</div></div>
+  <form data-f="jour" data-id="${esc(j.id)}">
+    <div class="grid2">${fld('note', 'Note /10', j.note, {type: 'number', step: '0.5', min: 0, mode: 'decimal'})}${fld('occ', 'Occasion / avec qui', j.occ, {list: 'dl-occ'})}</div>
+    ${fld('plat', 'Plat', j.plat)}${fld('com', 'Commentaire de dégustation', j.com, {area: 1})}
+    <p class="muted">La quantité ne se modifie pas ici : supprime la ligne du Journal pour recréditer le stock.</p>
+    <div class="btns"><button class="btn pri" type="submit">Enregistrer</button></div></form>`);
+}
+async function jourSave(form, btn) {
+  const o = formObj(form), j = jourDe(form.dataset.id), before = {}, after = {};
+  if (!j) return toast('Ligne introuvable : elle a été supprimée', {err: 1});
+  const f = {note: o.note === '' ? '' : num(o.note), occ: o.occ, plat: o.plat, com: o.com};
+  if (f.note !== '' && (f.note === null || f.note < 0 || f.note > 10)) return toast('La note va de 0 à 10', {err: 1});
+  Object.keys(f).forEach(k => { if (!same(j[k], f[k])) { before[k] = j[k] == null ? '' : j[k]; after[k] = f[k]; } });
+  if (!Object.keys(after).length) { closeSheet(); return toast('Aucune modification'); }
+  await busy(btn, async () => {
+    await batch([{action: 'updateJournal', id: j.id, fields: after}]);
+    pushUndo({label: 'note de dégustation', ops: [{action: 'updateJournal', id: j.id, fields: before}], check: {t: 'jour', id: j.id, after}});
+    closeSheet(); toast('Dégustation enregistrée');
+  });
 }
 
 /* ============================ fiche ============================ */
@@ -872,7 +984,7 @@ function settingsSheet() {
   <h2>Mise à jour de la cave</h2>
   <p class="muted" style="margin-top:0">Convertit les occasions vers les nouvelles catégories et les niveaux vers les étages dans le Sheet, avec une sauvegarde automatique de l'onglet Cave.</p>
   <div class="btns" style="margin-top:6px"><button class="btn" data-a="migprev">Préparer la mise à jour…</button></div>
-  <p class="muted">Recherche web : ${S.web ? 'activée (clé détectée dans le script)' : 'non activée — le site utilise sa base interne (estimations). Pour l\'activer, ajoute ANTHROPIC_KEY dans les propriétés du script.'}<br>Version du site : 2.3</p>`);
+  <p class="muted">Recherche web : ${S.web ? 'activée (clé détectée dans le script)' : 'non activée — le site utilise sa base interne (estimations). Pour l\'activer, ajoute ANTHROPIC_KEY dans les propriétés du script.'}<br>Version du site : 2.4</p>`);
 }
 function migPlan() {
   const ups = [], shown = [];
@@ -1001,6 +1113,7 @@ function openEdit(n) {
   locSync();
 }
 const handlers = {
+  jour: jourSave,
   async wine(form, btn, ev) {
     const o = formObj(form), f = wineFields(o, form), n = num(form.dataset.n), nextBtn = ev && ev.submitter && ev.submitter.dataset.next;
     if (!f.cuv && !f.dom) return toast('Indique au moins la cuvée', {err: 1});
@@ -1098,7 +1211,7 @@ document.addEventListener('submit', e => {
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-a]'); if (!t) { if (e.target.id === 'overlay') closeSheet(); return; }
   const a = t.dataset.a, n = num(t.dataset.n);
-  if (a === 'go') { S.queue = null; go(t.dataset.v); }
+  if (a === 'go') { S.queue = null; if (S.view === 'ind') S.map = ''; go(t.dataset.v); }
   else if (a === 'tile') { S.tile = t.dataset.k; go('tile', {back: 'home'}); }
   else if (a === 'back') go(S.back || 'home');
   else if (a === 'journal') go('jour', {back: S.view === 'jour' ? S.back : S.view});
@@ -1152,8 +1265,11 @@ document.addEventListener('click', async e => {
       if (r.note && r.note.valeur) { const c = form.elements.com; c.value = (c.value ? c.value + '\n' : '') + `Note : ${r.note.valeur} (${r.note.source || 'source ?'})`; }
     }).finally(() => { t.disabled = false; });
   }
-  else if (a === 'regfilter') { S.f = {q:'', statut:'', coul:'', stock:'1', tri:'urg', ou:'', reg: t.dataset.k}; go('cave'); }
-  else if (a === 'clrreg') { S.f.reg = ''; render(); }
+  else if (a === 'editjour') jourSheet(t.dataset.id);
+  else if (a === 'regzoom') { S.map = t.dataset.k; render(); $('#carte').scrollIntoView(); }
+  else if (a === 'appfilter') { const k = t.dataset.k, i = k.indexOf('|'); S.f = {q:'', statut:'', coul:'', stock:'1', tri:'urg', ou:'', reg: k.slice(0, i), app: k.slice(i + 1)}; go('cave'); }
+  else if (a === 'regfilter') { S.f = {q:'', statut:'', coul:'', stock:'1', tri:'urg', ou:'', reg: t.dataset.k, app: ''}; go('cave'); }
+  else if (a === 'clrreg') { S.f.reg = ''; S.f.app = ''; render(); }
   else if (a === 'range') rangeSheet();
   else if (a === 'rangeall') document.querySelectorAll('input[data-rg]').forEach(i => { i.checked = true; });
   else if (a === 'rangeok') busy(t, rangeApply);
