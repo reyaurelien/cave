@@ -476,7 +476,8 @@ async function refresh(silent) {
   if (!configured()) return;
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
   try {
-    const res = await fetch(S.cfg.url + '?action=read&key=' + encodeURIComponent(S.cfg.key), {signal: ctl.signal});
+    const res = await fetch(S.cfg.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({key:S.cfg.key, action:'read'}), signal: ctl.signal});
     const j = await parse(res);
     if (!j.ok) throw new Error(j.error || 'Erreur');
     applyRaw(j); return j;
@@ -695,7 +696,7 @@ function paintSur() {
   const filt = `<div class="grid2" style="margin-bottom:10px"><select id="surc"><option value="">Toutes couleurs</option>${COULEURS.map(c => `<option ${S.sur.coul === c ? 'selected' : ''}>${c}</option>`).join('')}</select><button class="btn" data-a="surnext">↻ Une autre bouteille</button></div>`;
   if (!w) { box.innerHTML = filt + '<div class="empty">Aucune bouteille prête à boire ne correspond.</div>'; return; }
   const own = w.acc && w.acc !== '-' ? `<div class="sec" style="margin-top:12px">Accords indiqués sur la fiche</div><div class="para">${esc(w.acc.split('\n')[0])}</div>` : '';
-  const dishes = S.sur.web ? S.sur.web.plats.map(d => ({n: d.nom, d: d.description, u: d.url || link('recette ' + d.nom)}))
+  const dishes = S.sur.web ? S.sur.web.plats.map(d => ({n: d.nom, d: d.description, u: /^https?:\/\//i.test(d.url || '') ? d.url : link('recette ' + d.nom)}))
     : dishIdeas(w, S.sur.seed).map(n => ({n, d: '', u: link('recette ' + n)}));
   box.innerHTML = filt + `<div class="card"><div class="muted">Ce soir, pourquoi pas…</div><div class="t" style="font-size:19px;font-weight:700;margin:2px 0">${esc(w.label)}</div>
     <div class="muted">${w.coul ? dot(w.coul) + esc(w.coul) : ''}${w.app ? ' · ' + esc(w.app) : ''} · × ${w.stock}${w.places.length ? ' · ' + esc(w.places.map(p => shortPlace(p.lieu)).join(', ')) : ''}</div>
@@ -874,7 +875,7 @@ function settingsSheet() {
   <h2>Mise à jour de la cave</h2>
   <p class="muted" style="margin-top:0">Convertit les occasions vers les nouvelles catégories et les niveaux vers les étages dans le Sheet, avec une sauvegarde automatique de l'onglet Cave.</p>
   <div class="btns" style="margin-top:6px"><button class="btn" data-a="migprev">Préparer la mise à jour…</button></div>
-  <p class="muted">Recherche web : ${S.web ? 'activée (clé détectée dans le script)' : 'non activée — le site utilise sa base interne (estimations). Pour l\'activer, ajoute ANTHROPIC_KEY dans les propriétés du script.'}<br>Version du site : 2.0</p>`);
+  <p class="muted">Recherche web : ${S.web ? 'activée (clé détectée dans le script)' : 'non activée — le site utilise sa base interne (estimations). Pour l\'activer, ajoute ANTHROPIC_KEY dans les propriétés du script.'}<br>Version du site : 2.1</p>`);
 }
 function migPlan() {
   const ups = [], shown = [];
@@ -939,7 +940,9 @@ const handlers = {
     await busy(btn, async () => {
       if (n) {
         const raw = rawWine(n), before = {}, after = {};
-        for (const k of FIELDS) { if (k === 'qin') continue; if (!same(raw[k], f[k])) { before[k] = raw[k] === undefined ? '' : raw[k]; after[k] = f[k]; } }
+        for (const k of FIELDS) { if (k === 'qin') continue;
+          if (k === 'date' && f.date === '' && raw.date && !/^\d{4}-\d{2}-\d{2}/.test(String(raw.date))) continue; // ne pas effacer un « Acquis le » saisi en texte
+          if (!same(raw[k], f[k])) { before[k] = raw[k] === undefined ? '' : raw[k]; after[k] = f[k]; } }
         if (!same(raw.qin, f.qin)) { before.qin = raw.qin; after.qin = f.qin; }
         if (!Object.keys(after).length) { const nx0 = nextBtn ? nextQueue(n) : null; if (nx0) { openEdit(nx0); return; } closeSheet(); return toast('Aucune modification'); }
         await batch([{action: 'updateWine', n, fields: after}]);
@@ -1071,7 +1074,7 @@ document.addEventListener('click', async e => {
       const j = await call('lookup', {kind: 'wine', wine: {dom: o.dom, cuv: o.cuv, mil: o.mil, coul: o.coul, app: o.app}}, true);
       const r = j.result || {};
       const done = applyEstimate(form, {des: r.des, apo: r.apo, jusq: r.jusq, garde: r.garde, temp: r.temp, car: r.car, acc: r.acc, app: r.app, reg: r.reg ? (guessReg(r.reg) || r.reg) : '', cep: r.cep, occ: (r.occ || []).filter(x => OCC.includes(x))}, true);
-      const src = (r.sources || []).slice(0, 4).map(s => `<div class="muted"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></div>`).join('');
+      const src = (r.sources || []).filter(s => /^https?:\/\//i.test(s.url || '')).slice(0, 4).map(s => `<div class="muted"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a></div>`).join('');
       const note = r.note && r.note.valeur ? `<div style="margin-top:8px"><b>Note trouvée :</b> ${esc(r.note.valeur)} <span class="muted">(${esc(r.note.source || 'source inconnue')})</span></div>` : '';
       $('#toast').className = '';
       openSheet('Résultat de la recherche web', `<p style="margin-top:0">${done.length ? 'Champs remplis : <b>' + esc(done.join(', ')) + '</b>.' : 'Aucun champ vide à remplir.'} Confiance : <b>${esc(r.confiance || '?')}</b>. Vérifie avant d'enregistrer.</p>${note}<div class="sec">Sources</div>${src || '<div class="muted">Aucune source citée</div>'}<div class="btns"><button class="btn pri" data-a="close">OK</button></div>`);
@@ -1115,8 +1118,8 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && configured() && !sheetOpen()) refresh(true); });
-window.addEventListener('online', () => { if (configured()) refresh(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && configured() && !sheetOpen() && S.view !== 'add') refresh(true); });
+window.addEventListener('online', () => { if (configured() && S.view !== 'add') refresh(true); });
 
 /* ============================ démarrage ============================ */
 recompute(); render(); setStatus('');
