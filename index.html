@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1F2933">
+<meta name="theme-color" content="#16415F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F2E44" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,196 +15,270 @@
 <link rel="icon" href="icons/icon-192.png">
 <title>Ma cave</title>
 <style>
+@font-face{font-family:"Bricolage Grotesque";src:url("bricolage.woff2") format("woff2");font-weight:400 700;font-display:swap}
+/* Couleurs : u = urgence, a = apogée, b = à boire, j = trop jeune, g = inconnu ; w-… = couleur du vin */
 :root{
-  --bg:#F4F6F9;--card:#FFFFFF;--ink:#1F2933;--mid:#627D98;--line:#DDE3EA;--acc:#2C7A7B;--accfg:#FFFFFF;
-  --head:#1F2933;--in:#EDF2F7;--danger:#B42318;--soft:#E6F2F2;
-  --p-depasse-bg:#FBE3E3;--p-depasse-fg:#9B1C1C;--p-urgent-bg:#FDEBD0;--p-urgent-fg:#8A4B00;
-  --p-apogee-bg:#CDEFD9;--p-apogee-fg:#14532D;--p-a-boire-bg:#E1F3EA;--p-a-boire-fg:#1B5E3A;
-  --p-trop-jeune-bg:#E1ECF7;--p-trop-jeune-fg:#334E68;--p-gris-bg:#E4E7EB;--p-gris-fg:#52606D;
-  --now:#DD6B20;
+  --bg:#EBF1F5;--card:#FFFFFF;--ink:#132A38;--mid:#476070;--line:#C7D5DE;--acc:#16415F;--accfg:#FFFFFF;
+  --head:#16415F;--side:#10324A;--sel:#1F5475;--headmid:#BFD4E1;--in:#D9E5EC;--danger:#A2382E;--soft:#CFDFE9;
+  --u-bg:#F3DAD6;--u-fg:#8A2C23;--a-bg:#D2E6DC;--a-fg:#1E5743;--b-bg:#DFEEE7;--b-fg:#2B5D4B;--j-bg:#D0E0EC;--j-fg:#254B66;--g-bg:#DDE4E9;--g-fg:#465A67;
+  --s-u:#D58479;--s-a:#3E7D68;--s-b:#B0D2C4;--s-j:#A3BFD2;--s-g:#B4C5CF;
+  --w-rouge:#84404F;--w-rouge-l:#84404F;--w-blanc:#F3ECC8;--w-blanc-l:#AA9A62;--w-rose:#EFA79B;--w-rose-l:#B8685B;--w-petillant:#D9C08A;--w-petillant-l:#97804A;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#10151A;--card:#18202A;--ink:#E6EBF0;--mid:#9AA7B5;--line:#2A3541;--acc:#4DB6B3;--accfg:#06201F;
-  --head:#0B0F13;--in:#202A36;--danger:#F97066;--soft:#16302F;
-  --p-depasse-bg:#4A1D1D;--p-depasse-fg:#FEB2B2;--p-urgent-bg:#4A3213;--p-urgent-fg:#F6C27A;
-  --p-apogee-bg:#17432B;--p-apogee-fg:#9AE6B4;--p-a-boire-bg:#153A2F;--p-a-boire-fg:#81E6C3;
-  --p-trop-jeune-bg:#1C3350;--p-trop-jeune-fg:#90CDF4;--p-gris-bg:#2D3748;--p-gris-fg:#A0AEC0;
+  --bg:#0C1820;--card:#14242F;--ink:#E4ECF1;--mid:#9DB1BE;--line:#263A47;--acc:#8FC1E0;--accfg:#0A1C28;
+  --head:#0F2E44;--side:#0B2231;--sel:#1B4765;--headmid:#A9C2D1;--in:#1C303D;--danger:#F0988D;--soft:#1D3A4D;
+  --u-bg:#4A2420;--u-fg:#F5B5AC;--a-bg:#1B4535;--a-fg:#A6DDC6;--b-bg:#1B3A31;--b-fg:#B0D9C8;--j-bg:#1E3B50;--j-fg:#B3D3E8;--g-bg:#2A3B46;--g-fg:#B3C2CC;
+  --s-u:#CF7A6F;--s-a:#4C9A80;--s-b:#8DB8A6;--s-j:#6F95AE;--s-g:#536A78;
+  --w-rouge:#A65366;--w-rouge-l:#C27A8A;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
-header.top{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px 16px;display:flex;align-items:center;gap:6px;flex:none}
-header.top .brand{font-size:18px;font-weight:700;letter-spacing:.2px}
-header.top .sync{margin-left:auto;font-size:11.5px;color:#9FB3C8;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
-header.top .sync.err{color:#FBB6A6}
-header.top button{background:none;border:0;color:#fff;padding:6px;cursor:pointer;display:flex;align-items:center;opacity:.9}
-header.top button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-header.top #btnUndo{opacity:.7}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 "Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header.top{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 10px 8px 20px;display:flex;align-items:center;flex:none}
+header.top :focus-visible{outline-color:#fff}
+header.top .id{flex:1;min-width:0}
+header.top .brand{font-size:25px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+header.top .sync{font-size:13px;color:var(--headmid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+header.top .sync.err{color:#FFC9BF}
+header.top button{background:none;border:0;color:#fff;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
+header.top button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header.top #btnUndo[hidden]{display:none}
 .shell{display:flex;flex:1;min-height:0;flex-direction:column}
-nav{background:var(--card);border-top:1px solid var(--line);display:flex;flex:none;padding-bottom:env(safe-area-inset-bottom);order:2}
-nav button{flex:1;background:none;border:0;color:var(--mid);padding:8px 0 6px;font:inherit;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:0}
-nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--acc);font-weight:700}
-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 28px}
+nav{background:var(--in);display:flex;flex:none;padding:0 4px env(safe-area-inset-bottom);order:2}
+nav button{flex:1;background:none;border:0;color:var(--mid);padding:8px 0 7px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:0}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink);font-weight:700}
+nav button.on svg{stroke-width:2.1}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px 28px}
 .wrap{max-width:900px;margin:0 auto}
+.wrap.large{max-width:1180px}
 @media (min-width:820px){
-  .shell{flex-direction:row}
-  nav{order:0;flex-direction:column;width:190px;border-top:0;border-right:1px solid var(--line);padding:14px 8px;gap:4px;justify-content:flex-start}
-  nav button{flex:none;flex-direction:row;font-size:14px;gap:10px;padding:10px 12px;border-radius:8px;justify-content:flex-start}
-  nav button.on{background:var(--in)}
-  main{padding:22px 28px 40px}
+  body{display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .shell{display:contents}
+  header.top{background:var(--side);flex-wrap:wrap;padding:24px 14px 8px}
+  header.top .id{flex:1 0 100%;padding:0 12px 8px}
+  nav{background:var(--side);order:0;flex-direction:column;padding:8px 14px;gap:2px;justify-content:flex-start}
+  nav button{flex:none;flex-direction:row;font-size:15px;gap:12px;padding:0 12px;height:44px;border-radius:10px;justify-content:flex-start;color:var(--headmid)}
+  nav button.on{background:var(--sel);color:#fff;font-weight:600}
+  nav :focus-visible{outline-color:#fff}
+  main{grid-column:2;grid-row:1/3;padding:28px 36px 40px}
 }
-h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mid);margin:20px 0 8px;font-weight:700}
+h2{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:26px 0 8px}
 h2:first-child{margin-top:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-@media (min-width:560px){.kpis{grid-template-columns:repeat(3,1fr)}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;cursor:pointer;position:relative}
-.kpi b{display:block;font-size:25px;line-height:1.1}
-.kpi span{color:var(--mid);font-size:12px}
-.kpi::after{content:'›';position:absolute;right:11px;top:8px;color:var(--mid);font-size:18px}
-.kpi.warn b{color:var(--p-urgent-fg)}
-.kpi:active{background:var(--in)}
-.row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:7px;cursor:pointer}
+.card{background:var(--card);border-radius:16px;padding:14px 16px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:560px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1080px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.kpi{background:var(--card);color:var(--ink);border:0;border-radius:16px;padding:13px 15px;cursor:pointer;position:relative;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.kpi b{display:block;font-size:32px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.kpi span{font-size:15px;line-height:1.25}
+.kpi::after{content:'';position:absolute;right:15px;top:18px;width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.kpi.u{background:var(--u-bg);color:var(--u-fg)}
+.kpi.a{background:var(--a-bg);color:var(--a-fg)}
+.kpi.j{background:var(--j-bg);color:var(--j-fg)}
+.kpi:active{opacity:.75}
+/* accueil */
+.home section{margin-top:26px}
+.home h2{margin-top:0}
+.home .desk{display:none}
+@media (min-width:1000px){
+  .home{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto 1fr;column-gap:44px}
+  .home .ouvrir{grid-column:1;grid-row:1/3}
+  .home .cote{grid-column:2}
+  .home .desk{display:block}
+}
+.grp{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;color:var(--mid);margin:12px 0 0}
+.grp.u{color:var(--danger)}
+.li{display:flex;width:100%;align-items:center;gap:12px;min-height:56px;padding:6px 0;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font-size:15px;text-align:left;cursor:pointer}
+.li:last-child{border-bottom:0}
+.li:active{background:var(--in)}
+.li .q{flex:none;min-width:20px;font-size:22px;font-weight:600;line-height:1}
+.li .m{flex:1;min-width:0}
+.li .t{display:block;font-weight:600;font-size:16px;line-height:1.2}
+.li .s{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.3;color:var(--mid);margin-top:3px}
+.li .d{flex:none;font-size:14px;font-weight:600;color:var(--mid);white-space:nowrap}
+.li .d.u{color:var(--danger)}
+.li .d.x{background:var(--u-bg);color:var(--u-fg);border-radius:8px;padding:4px 10px}
+.li .go{flex:none;background:var(--soft);border-radius:17px;padding:7px 14px;font-size:14px;font-weight:600}
+/* listes */
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:58px}
 .row:active{background:var(--in)}
 .row .main{flex:1;min-width:0}
-.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .s{color:var(--mid);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .c{color:var(--acc);font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{font-weight:600;font-size:16px;line-height:1.25}
+.row .s{color:var(--mid);font-size:13px;line-height:1.35;margin-top:2px}
+.row .c{color:var(--mid);font-size:13px;font-weight:600}
 .row .r{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.badge{font-weight:700;font-size:15px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline;border:1px solid rgba(0,0,0,.18)}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
-.s-depasse{background:var(--p-depasse-bg);color:var(--p-depasse-fg)}
-.s-urgent{background:var(--p-urgent-bg);color:var(--p-urgent-fg)}
-.s-apogee{background:var(--p-apogee-bg);color:var(--p-apogee-fg)}
-.s-a-boire{background:var(--p-a-boire-bg);color:var(--p-a-boire-fg)}
-.s-trop-jeune{background:var(--p-trop-jeune-bg);color:var(--p-trop-jeune-fg)}
-.s-fenetre-inconnue,.s-dates-a-verifier,.s-epuise{background:var(--p-gris-bg);color:var(--p-gris-fg)}
-.bars .b{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
-.bars .b.lnk{cursor:pointer}
-.bars .b label{width:118px;flex:none;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bars .b .bar{flex:1;background:var(--in);border-radius:6px;height:14px;overflow:hidden}
-.bars .b .bar i{display:block;height:100%;border-radius:6px}
-.bars .b em{width:30px;text-align:right;font-style:normal;font-weight:700}
-.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--in);margin:6px 0}
-.stack i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mid)}
-.legend b{color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-block;background:var(--in);border-radius:999px;padding:4px 10px;font-size:12.5px}
-.chip.acc{background:var(--soft);color:var(--acc);font-weight:600}
-.back{background:none;border:0;color:var(--acc);font-weight:700;font-size:15px;padding:2px 0 8px;cursor:pointer}
+.badge{font-weight:600;font-size:17px;line-height:1.2}
+.drop{width:11px;height:14px;flex:none;vertical-align:-2px;margin-right:5px}
+.li .drop,.legend .drop,.f-sub .drop{margin-right:0}
+.f-sub .drop{margin-top:3px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.pill{display:inline-block;padding:3px 10px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.s-depasse,.s-urgent{background:var(--u-bg);color:var(--u-fg)}
+.s-apogee{background:var(--a-bg);color:var(--a-fg)}
+.s-a-boire{background:var(--b-bg);color:var(--b-fg)}
+.s-trop-jeune{background:var(--j-bg);color:var(--j-fg)}
+.s-fenetre-inconnue,.s-dates-a-verifier,.s-epuise{background:var(--g-bg);color:var(--g-fg)}
+.bars .b{display:flex;align-items:center;gap:10px;min-height:34px}
+.bars .b.lnk{cursor:pointer;min-height:44px}
+.bars .b label{width:150px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:inherit}
+.bars .b .bar{flex:1;background:var(--in);border-radius:5px;height:10px;overflow:hidden}
+.bars .b .bar i{display:block;height:100%;border-radius:5px}
+.bars .b em{width:30px;text-align:right;font-style:normal;font-weight:600}
+.stack{display:flex;gap:3px;height:26px;margin:6px 0 10px}
+.stack i{display:block;height:100%;min-width:8px;border-radius:5px;border:1px solid transparent}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px}
+.legend span.l{display:inline-flex;align-items:center;gap:8px}
+.legend b{font-weight:600;font-size:16px}
+.hist{display:flex;gap:2px;border-bottom:2px solid var(--s-g);margin-top:6px}
+.hist span{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;font-weight:600;height:120px}
+.hist i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--s-g)}
+.hist i.u{background:var(--s-u)}
+.histx{display:flex;justify-content:space-between;font-size:13px;color:var(--mid);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;background:var(--in);border-radius:18px;padding:6px 13px;font-size:14px}
+.chip.acc{background:var(--soft);font-weight:600}
+.back{background:none;border:0;color:var(--acc);font-weight:600;font-size:16px;min-height:44px;padding:0 12px 0 0;cursor:pointer}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .filters .full{grid-column:1/-1}
-input,select,textarea,button.btn{font:inherit}
+input,select,textarea{font:inherit}
 input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input[type=url],select,textarea{
-  width:100%;background:var(--in);color:var(--ink);border:1px solid transparent;border-radius:9px;padding:10px 11px;font-size:16px;outline:none;appearance:none;-webkit-appearance:none;min-height:42px}
+  width:100%;background:var(--in);color:var(--ink);border:1px solid transparent;border-radius:12px;padding:10px 13px;font-size:16px;outline:none;appearance:none;-webkit-appearance:none;min-height:46px}
+::placeholder{color:var(--mid);opacity:1}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mid) 50%),linear-gradient(135deg,var(--mid) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
-input:focus,select:focus,textarea:focus{border-color:var(--acc);background:var(--card)}
-textarea{min-height:68px;resize:vertical}
-label.f{display:block;font-size:12px;color:var(--mid);font-weight:600;margin:0 0 4px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.fld{margin-bottom:11px}
-.chk{display:flex;flex-wrap:wrap;gap:6px}
-.chk label{display:inline-flex;align-items:center;gap:6px;background:var(--in);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;border:1px solid transparent}
-.chk label:has(input:checked){background:var(--soft);border-color:var(--acc);color:var(--acc);font-weight:600}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);background-color:var(--card)}
+textarea{min-height:72px;resize:vertical}
+label.f{display:block;font-size:14px;color:var(--mid);margin:0 0 5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid3 .fld,.grid2 .fld{display:flex;flex-direction:column;justify-content:flex-end}
+.fld{margin-bottom:14px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:inline-flex;align-items:center;gap:7px;background:var(--in);border-radius:20px;min-height:40px;padding:0 14px;font-size:15px;cursor:pointer}
+.chk label:has(input:checked){background:var(--acc);color:var(--accfg);font-weight:600}
 .chk input{accent-color:var(--acc);margin:0}
-.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--in);color:var(--ink);font-size:15px}
+.btn{border:0;border-radius:24px;padding:10px 18px;min-height:48px;font-weight:600;cursor:pointer;background:var(--soft);color:var(--ink);font-size:16px}
 .btn.pri{background:var(--acc);color:var(--accfg)}
 .btn.ghost{background:none;color:var(--acc);padding:8px 10px}
-.btn.sm{padding:7px 12px;font-size:13.5px}
+.btn.sm{min-height:44px;padding:8px 16px;font-size:15px}
 .btn:disabled{opacity:.5}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .btns .btn{flex:1;min-width:112px}
-details{margin:6px 0 12px}
-details summary{cursor:pointer;color:var(--acc);font-weight:700;padding:6px 0}
-.seg{display:flex;background:var(--in);border-radius:11px;padding:3px;margin-bottom:12px}
-.seg button{flex:1;border:0;background:none;color:var(--mid);font-weight:700;font-size:14px;padding:8px 6px;border-radius:9px;cursor:pointer}
-.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.score{font-size:30px;font-weight:800;color:var(--acc);line-height:1}
-.score small{font-size:13px;color:var(--mid);font-weight:600}
-.rec{margin-bottom:10px}
+details{margin:8px 0 14px}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:11px 0}
+.seg{display:flex;background:var(--in);border-radius:23px;padding:3px;margin-bottom:18px}
+.seg button,.seg label{flex:1;border:0;background:none;color:var(--ink);font-size:15px;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:20px;cursor:pointer;position:relative}
+.seg button.on,.seg label:has(input:checked){background:var(--acc);color:var(--accfg);font-weight:600}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.step{display:flex;align-items:center;background:var(--in);border-radius:12px}
+.step button{flex:none;width:44px;height:46px;border:0;background:none;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.step input[type=number]{background:none;text-align:center;font-size:19px;font-weight:600;padding:0;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.notew .h{display:flex;justify-content:space-between;align-items:center;min-height:30px}
+.notew .h label{font-size:14px;color:var(--mid)}
+.notew output{font-size:19px;font-weight:600}
+.notew.vide output{font-size:15px;font-weight:400;color:var(--mid)}
+.notew input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
+.notew.vide input[type=range]{opacity:.45}
+.notew button{border:0;background:none;color:var(--acc);font-size:14px;font-weight:600;min-height:44px;padding:0 0 0 12px;cursor:pointer}
+.notew.vide button{display:none}
+.score{font-size:30px;font-weight:600;line-height:1;white-space:nowrap}
+.score small{font-size:14px;color:var(--mid);font-weight:400}
+.rec{margin-bottom:12px}
 .rec .h{display:flex;align-items:flex-start;gap:12px}
 .rec .h .m{flex:1;min-width:0}
-.rec .t{font-weight:700;font-size:16px}
-.rec .w{color:var(--mid);font-size:13px;margin-top:6px}
-.muted{color:var(--mid);font-size:13px}
+.rec .t{font-weight:600;font-size:18px;line-height:1.2;margin:2px 0}
+.rec .w{color:var(--mid);font-size:14px;margin-top:8px}
+.muted{color:var(--mid);font-size:14px}
 .empty{text-align:center;color:var(--mid);padding:26px 10px}
-.dish{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.dish{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 0;border-top:1px solid var(--line)}
 .dish:first-of-type{border-top:0}
 .dish .n{flex:1}
-.dish b{display:block}
-.dish a{color:var(--acc);font-size:12.5px;text-decoration:none;font-weight:600;white-space:nowrap}
+.dish b{display:block;font-weight:600}
+.dish a{color:var(--acc);text-decoration:none;font-weight:600;white-space:nowrap;padding:12px 0}
 /* fiche */
-.f-sub{color:var(--mid);font-size:13.5px;margin:2px 0 8px}
-.tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.tl{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 6px;text-align:center}
-.tl b{display:block;font-size:16px;line-height:1.2}
-.tl span{font-size:11.5px;color:var(--mid)}
-.sec{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mid);font-weight:700;margin:16px 0 6px}
-.frise .trk{position:relative;height:12px;background:var(--in);border-radius:6px;margin:10px 4px 8px}
-.frise .win{position:absolute;top:0;bottom:0;background:var(--acc);opacity:.45;border-radius:6px}
-.frise .apo{position:absolute;top:-3px;width:10px;height:10px;margin-left:-5px;background:var(--acc);transform:rotate(45deg);border:2px solid var(--card)}
-.frise .now{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--now);border-radius:2px}
-.frise .lg{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12.5px;color:var(--mid)}
-.frise .lg b{color:var(--ink)}
-.para{white-space:pre-wrap;font-size:14px}
-.kv{display:grid;grid-template-columns:118px 1fr;gap:5px 10px;font-size:14px;margin-top:8px}
+.f-sub{font-size:16px;margin:0 0 14px}
+.f-sub .o{display:flex;align-items:flex-start;gap:7px;font-size:15px;color:var(--mid);margin-top:3px}
+.fen{margin-bottom:12px}
+.fen h3{margin:0 0 4px;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.fen .an{display:flex;gap:4px;align-items:flex-end;height:74px}
+.fen .an.h{height:96px}
+.fen .an>div{flex:1;min-width:0;position:relative}
+.fen .an i{display:block;border-radius:6px}
+.fen .an .now i{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--acc)}
+.fen .an em{position:absolute;bottom:100%;font-style:normal;font-size:14px;font-weight:600;white-space:nowrap;padding-bottom:5px}
+.fen .an .apo em{left:50%;transform:translateX(-50%)}
+.fen .an .now em{right:0}
+.fen .an .now.ap em{right:auto;left:0}
+.fen .ax{display:flex;gap:4px;margin-top:8px;font-size:15px;color:var(--mid);text-align:center}
+.fen .ax span{flex:1;min-width:0}
+.fen .ax b{color:var(--ink);font-weight:600}
+.fen .lg{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;font-size:14px;color:var(--mid)}
+.fen .lg b{color:var(--ink);font-weight:600}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.tl{background:var(--card);border-radius:14px;padding:11px 12px}
+.tl b{display:block;font-size:17px;font-weight:600;line-height:1.2}
+.tl span{font-size:14px;color:var(--mid)}
+.sec{font-size:17px;font-weight:600;margin:20px 0 6px}
+.para{white-space:pre-wrap;font-size:15px;line-height:1.5}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;margin-top:4px}
 .kv dt{color:var(--mid)} .kv dd{margin:0;white-space:pre-wrap}
-.banner{background:var(--p-urgent-bg);color:var(--p-urgent-fg);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:13.5px}
+.banner{background:var(--g-bg);color:var(--ink);border-radius:12px;padding:11px 14px;margin:10px 0}
+.banner.u{background:var(--u-bg);color:var(--u-fg)}
+.colle{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--bg);margin:10px -20px calc(-20px - env(safe-area-inset-bottom));padding:10px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.colle .btn{width:100%}
 .locrow{display:flex;gap:8px;margin-bottom:6px;align-items:center}
 .locrow select{flex:1}
-.locrow input{width:72px;display:none;flex:none}
+.locrow input[type=number]{width:72px;display:none;flex:none}
 .locwrap.multi .locrow input{display:block}
-.locrow button{background:var(--in);border:0;border-radius:9px;width:40px;height:42px;font-size:18px;color:var(--mid);cursor:pointer;flex:none;display:none}
+.locrow button{background:var(--in);border:0;border-radius:12px;width:44px;height:46px;font-size:18px;color:var(--mid);cursor:pointer;flex:none;display:none}
 .locwrap.multi .locrow button{display:block}
 .mapbox svg{width:100%;height:auto;display:block;max-height:420px}
-.mapbox .fr{fill:var(--in);stroke:var(--line);stroke-width:.6}
-.mapbox .bub{fill:var(--acc);fill-opacity:.78;stroke:var(--card);stroke-width:.6;cursor:pointer}
-.mapbox text{font-family:inherit;font-size:3.3px;font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none}
+.mapbox .fr{fill:var(--in);stroke:var(--s-g);stroke-width:.6}
+.mapbox .bub{fill:var(--acc);stroke:var(--card);stroke-width:.6;cursor:pointer}
+.mapbox text{font-family:inherit;font-size:3.6px;font-weight:700;fill:var(--accfg);text-anchor:middle;pointer-events:none}
 .mapbox text.nm{fill:var(--ink)}
 .mapbox text.vt{fill:var(--mid);font-weight:400}
 .mapbox .vil{fill:var(--mid)}
-#overlay{position:fixed;inset:0;background:rgba(10,15,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#overlay{position:fixed;inset:0;background:rgba(9,28,41,.72);display:none;align-items:flex-end;justify-content:center;z-index:20}
 #overlay.on{display:flex}
-#sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
-@media (min-width:700px){#overlay{align-items:center}#sheet{border-radius:16px;max-height:88vh}}
-#sheet .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-#sheet .hd h3{margin:0;font-size:18px;flex:1;line-height:1.25}
-#sheet .x{background:var(--in);border:0;border-radius:50%;width:32px;height:32px;font-size:18px;color:var(--mid);cursor:pointer;flex:none}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);background:#1F2933;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;display:none;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.3);align-items:center;gap:12px}
+#sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:14px 20px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
+@media (min-width:700px){#overlay{align-items:center}#sheet{border-radius:24px;max-height:88vh}}
+#sheet .hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+#sheet .hd h3{margin:0;padding-top:7px;font-size:26px;font-weight:600;letter-spacing:-.02em;flex:1;line-height:1.15}
+#sheet .x{background:none;border:0;width:44px;height:44px;margin-right:-10px;font-size:30px;font-weight:300;line-height:1;color:var(--ink);cursor:pointer;flex:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);background:#10324A;color:#fff;padding:8px 8px 8px 18px;min-height:48px;border-radius:16px;z-index:40;display:none;width:max-content;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.3);align-items:center;gap:8px}
+#toast span{padding-right:10px}
 #toast.on{display:flex}
-#toast.err{background:#9B1C1C}
-#toast button{background:none;border:0;color:#7CD6D3;font-weight:700;font-size:14px;cursor:pointer;padding:0}
+#toast.err{background:#8A2C23}
+#toast button{background:none;border:0;color:#CFE6F5;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;padding:0 12px}
 @media (min-width:820px){#toast{bottom:24px}}
-.jr{display:flex;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;align-items:flex-start}
-.jr .d{width:74px;flex:none;color:var(--mid);font-size:12.5px;padding-top:2px}
+.jr{display:flex;gap:0;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .jr .m{flex:1;min-width:0}
-.jr .t{font-weight:600}
-.jr .s{color:var(--mid);font-size:12.5px;margin-top:2px;white-space:pre-wrap}
-.jr button{background:none;border:0;color:var(--mid);font-size:18px;cursor:pointer;padding:2px 6px}
-.chg{border-top:1px solid var(--line);padding:8px 0;font-size:13.5px}
+.jr .t{font-weight:600;font-size:16px;line-height:1.25}
+.jr .s{color:var(--mid);font-size:13px;margin-top:2px;white-space:pre-wrap}
+.jr button{background:none;border:0;color:var(--mid);font-size:19px;cursor:pointer;width:44px;height:44px;flex:none;padding:0}
+.chg{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
 .chg:first-child{border-top:0}
 .chg .a{color:var(--mid)}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">Ma cave</div>
-  <div id="sync" class="sync"></div>
+  <div class="id"><div class="brand">Ma cave</div><div id="sync" class="sync"></div></div>
   <button id="btnUndo" data-a="undo" aria-label="Annuler la dernière action" title="Annuler la dernière action" hidden><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-  <button data-a="journal" aria-label="Journal" title="Journal des sorties"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
-  <button data-a="settings" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <button data-a="journal" aria-label="Journal" title="Journal des sorties"><svg viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6"/></svg></button>
+  <button data-a="settings" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
 </header>
 <div class="shell">
-  <nav id="nav"></nav>
+  <nav id="nav" aria-label="Navigation"></nav>
   <main id="main"><div class="wrap" id="view"></div></main>
 </div>
-<div id="overlay"><div id="sheet"></div></div>
-<div id="toast"></div>
+<div id="overlay"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
 
 <script>
 'use strict';
@@ -215,25 +290,24 @@ const OCC_OLD = {'aperitif':'Apéritif','tout-venant':'Tout-venant','tout venant
   'repas de famille':'Repas famille & amis','bbq':'Grillades & BBQ','fetes':'Grande occasion & fêtes','grande occasion':'Grande occasion & fêtes','decouverte':'Dégustation & découverte',
   'soiree detente':'Dégustation & découverte','dessert':'Dessert & fromages','a offrir':'À offrir'};
 const COULEURS = ['Rouge','Blanc','Rosé','Pétillant'];
-const COUL_DOT = {Rouge:'#B83232',Blanc:'#E6D28A','Rosé':'#F0A3B5','Pétillant':'#9AD1D4'};
-const TYPES = ['Bu','Offert','Casse / perte'];
+const TYPES = ['Bu','Offert','Casse / perte'], TYPES_LIB = ['Bue','Offerte','Cassée'];
 const PLACES = ['Rez-de-chaussée','Étage 1','Étage 2','Étage 3','Étage 4','Réfrigérateur','Garage'];
 const MODES = {'Équilibré':[3,3,2,3,1],"Urgence d'abord":[6,1,2,3,1],"Apogée d'abord":[1,6,2,3,1],'Découverte':[1,1,2,3,6]};
 const STATUTS = ['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue','Dates à vérifier','Épuisé'];
-const STAT_COLOR = {'Dépassé':'#C53030','Urgent':'#DD6B20','Apogée':'#2F855A','À boire':'#38A169','Trop jeune':'#3182CE','Fenêtre inconnue':'#A0AEC0','Dates à vérifier':'#A0AEC0'};
+const STAT_COLOR = {'Dépassé':'var(--s-u)','Urgent':'var(--s-u)','Apogée':'var(--s-a)','À boire':'var(--s-b)','Trop jeune':'var(--s-j)','Fenêtre inconnue':'var(--s-g)','Dates à vérifier':'var(--s-g)'};
 const READY = ['Apogée','À boire','Urgent','Dépassé'];
 const ICONS = {
-  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
-  cave:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-  som:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  home:'<path d="M4 11l8-7 8 7v9H4z"/>',
+  cave:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  som:'<path d="M7 3h10l.6 5a5.6 5.6 0 0 1-11.2 0zM12 14v7M8.5 21h7"/>',
   add:'<path d="M12 5v14M5 12h14"/>',
-  ind:'<path d="M18 20V10M12 20V4M6 20v-6"/>'
+  ind:'<path d="M6 20v-6M12 20V5M18 20v-9"/>'
 };
 const TABS = [['home','Accueil'],['cave','Cave'],['som','Sommelier'],['add','Ajouter'],['ind','Indicateurs']];
 const TILES = {
   total:{t:'Bouteilles en cave', f:w => w.stock > 0, ctx:'statut', strip:'color'},
   ready:{t:'Prêtes à boire', f:w => READY.includes(w.statut), ctx:'jusq', strip:'jusq'},
-  urgent:{t:'Urgentes ou dépassées', f:w => ['Urgent','Dépassé'].includes(w.statut), ctx:'jusq', strip:'jusq'},
+  urgent:{t:'À boire en urgence', f:w => ['Urgent','Dépassé'].includes(w.statut), ctx:'jusq', strip:'jusq'},
   apogee:{t:"À l'apogée maintenant", f:w => w.statut === 'Apogée', ctx:'jusq', strip:'jusq'},
   young:{t:'Trop jeunes, à garder', f:w => w.statut === 'Trop jeune', ctx:'des', strip:'des'},
   compl:{t:'Fiches à compléter', f:w => w.stock > 0 && w.manque.length > 0, ctx:'manque', strip:'manque'}
@@ -257,17 +331,19 @@ const configured = () => !!(S.cfg.url && S.cfg.key);
 /* ============================ outils ============================ */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const slug = s => norm(s).replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 const num = v => (v === '' || v == null || !isFinite(+v)) ? null : +v;
 const sum = a => a.reduce((x, y) => x + y, 0);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const pill = s => `<span class="pill s-${slug(s)}">${esc(s)}</span>`;
-const dot = c => `<span class="dot" style="background:${COUL_DOT[c] || '#CBD2D9'}"></span>`;
+// goutte = couleur du vin ; carré = statut
+const dot = c => COULEURS.includes(c) ? `<svg class="drop" viewBox="0 0 12 15" aria-hidden="true"><path d="M6 1C6 1 1 6.6 1 9.6a5 5 0 0 0 10 0C11 6.6 6 1 6 1z" style="fill:var(--w-${slug(c)});stroke:var(--w-${slug(c)}-l);stroke-width:1.2"/></svg>` : '';
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const fmtDate = d => { const s = String(d || '').slice(0, 10); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? `${m[3]}/${m[2]}/${m[1]}` : (d ? String(d) : ''); };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const label = w => (w.dom || '') + (w.dom && w.cuv ? ' – ' : '') + (w.cuv || '') + (w.mil !== '' && w.mil != null && w.mil !== '-' ? ' ' + w.mil : '');
+const titre = w => (w.cuv || w.dom || '') + (w.mil !== '' && w.mil != null && w.mil !== '-' ? ' ' + w.mil : '');
 const plural = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
 const baseP = l => { const m = /^(Rez-de-chaussée|Étage\s*\d+)/.exec(l || ''); return m ? m[1].replace(/Étage\s*/, 'Étage ') : (l || ''); };
 const shortPlace = p => p === 'Rez-de-chaussée' ? 'RDC' : p;
@@ -469,8 +545,8 @@ function applyRaw(j) {
 function setStatus(err) {
   S.statusErr = !!err;
   const hh = S.raw.ts ? new Date(S.raw.ts).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}) : '';
-  S.status = err ? err : (S.raw.ts ? 'Synchronisé ' + hh : '');
-  const el = $('#sync'); el.textContent = S.status; el.className = 'sync' + (err ? ' err' : '');
+  S.status = err ? err : (S.raw.ts ? 'Synchronisé à ' + hh : '');
+  const el = $('#sync'); el.textContent = S.status; el.title = S.status; el.className = 'sync' + (err ? ' err' : '');
 }
 async function parse(res) {
   const t = await res.text();
@@ -492,7 +568,7 @@ async function refresh(silent) {
   } finally { clearTimeout(t); }
 }
 async function call(action, payload, slow) {
-  if (!configured()) throw new Error('Connexion non configurée (⚙)');
+  if (!configured()) throw new Error('Connexion non configurée (Réglages)');
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), slow ? 90000 : 30000);
   try {
     const res = await fetch(S.cfg.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -548,6 +624,7 @@ function toast(msg, opt) {
 }
 function openSheet(title, html) {
   $('#sheet').innerHTML = `<div class="hd"><h3>${esc(title)}</h3><button class="x" data-a="close" aria-label="Fermer">×</button></div>${html}`;
+  $('#sheet').setAttribute('aria-label', title);
   $('#overlay').classList.add('on'); $('#sheet').scrollTop = 0;
 }
 function closeSheet() { $('#overlay').classList.remove('on'); $('#sheet').innerHTML = ''; }
@@ -555,7 +632,7 @@ const sheetOpen = () => $('#overlay').classList.contains('on');
 function go(v, o) { o = o || {}; if (o.back) S.back = o.back; S.view = v; $('#main').scrollTop = 0; render(); }
 function renderNav() {
   const cur = S.view === 'tile' ? 'home' : S.view;
-  $('#nav').innerHTML = TABS.map(([k, l]) => `<button data-a="go" data-v="${k}" class="${cur === k ? 'on' : ''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}</button>`).join('');
+  $('#nav').innerHTML = TABS.map(([k, l]) => `<button data-a="go" data-v="${k}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${l}</button>`).join('');
 }
 function datalists() {
   const u = k => [...new Set(W.map(w => w[k]).filter(v => v && v !== '-'))].sort((a, b) => a.localeCompare(b, 'fr'));
@@ -570,16 +647,31 @@ function bars(items, lnk) {
   return `<div class="bars">${items.map(([l, n, c, k]) => `<div class="b${lnk && k ? ' lnk' : ''}" ${lnk && k ? `data-a="${lnk}" data-k="${esc(k)}"` : ''}><label title="${esc(l)}">${esc(l)}</label><div class="bar"><i style="width:${Math.round(100 * n / mx)}%;background:${c}"></i></div><em>${n}</em></div>`).join('')}</div>`;
 }
 function stackBar(items) {
-  const tot = sum(items.map(i => i[1])) || 1;
-  return `<div class="stack">${items.filter(i => i[1] > 0).map(([l, n, c]) => `<i style="width:${100 * n / tot}%;background:${c}" title="${esc(l)} ${n}"></i>`).join('')}</div>
-  <div class="legend">${items.filter(i => i[1] > 0).map(([l, n, c]) => `<span><span class="dot" style="background:${c}"></span>${esc(l)} <b>${n}</b></span>`).join('')}</div>`;
+  const it = items.filter(i => i[1] > 0);
+  return `<div class="stack" aria-hidden="true">${it.map(([l, n, c, b]) => `<i style="flex:${n} 0 0;background:${c}${b ? ';border-color:' + b : ''}" title="${esc(l)} ${n}"></i>`).join('')}</div>
+  <div class="legend">${it.map(([l, n, c]) => `<span class="l">${dot(l) || `<span class="sw" style="background:${c}"></span>`}${esc(l)} <b>${n}</b></span>`).join('')}</div>`;
 }
-const colorItems = ws => COULEURS.map(c => [c, sum(ws.filter(w => w.coul === c).map(w => w.stock)), COUL_DOT[c]]);
+const colorItems = ws => COULEURS.map(c => [c, sum(ws.filter(w => w.coul === c).map(w => w.stock)), `var(--w-${slug(c)})`, `var(--w-${slug(c)}-l)`]);
+function statutItems(ws) {
+  const by = (...s) => sum(ws.filter(w => s.includes(w.statut)).map(w => w.stock));
+  return [['Urgence', by('Urgent', 'Dépassé'), 'var(--s-u)'], ["À l'apogée", by('Apogée'), 'var(--s-a)'], ['À boire', by('À boire'), 'var(--s-b)'],
+    ['À garder', by('Trop jeune'), 'var(--s-j)'], ['Dates à revoir', by('Fenêtre inconnue', 'Dates à vérifier'), 'var(--s-g)']];
+}
+/* ---- nombre de bouteilles par année de fin de fenêtre ---- */
+function finsAnnee(ws) {
+  const l = ws.filter(w => w.jusq !== null); if (!l.length) return '';
+  const Y = new Date().getFullYear(), a = Math.min(...l.map(w => w.jusq)), z = Math.max(...l.map(w => w.jusq)), b = Math.min(z, a + 19), m = {};
+  l.forEach(w => { const y = Math.min(w.jusq, b); m[y] = (m[y] || 0) + w.stock; }); // au-delà de 20 ans, tout est regroupé dans la dernière barre
+  const mx = Math.max(...Object.values(m)), an = []; for (let y = a; y <= b; y++) an.push(y);
+  return `<div class="hist" role="img" aria-label="${esc(an.filter(y => m[y]).map(y => y + ' : ' + m[y]).join(', '))}">${an.map(y => `<span title="${y} : ${m[y] || 0}">${m[y] || ''}<i class="${y - Y <= S.cfg.urg ? 'u' : ''}" style="height:${Math.round(92 * (m[y] || 0) / mx)}px"></i></span>`).join('')}</div>
+  <div class="histx"><span>${a}</span>${b > a ? `<span>${b}${z > b ? ' et après' : ''}</span>` : ''}</div>`;
+}
 
 /* ============================ vues ============================ */
 function render() {
   renderNav(); updUndoBtn();
   const v = $('#view');
+  v.className = 'wrap' + (S.view === 'home' ? ' large' : '');
   if (!configured()) { v.innerHTML = vSetup(); return; }
   const f = {home: vHome, tile: vTile, cave: vCave, som: vSom, add: vAdd, ind: vInd, jour: vJour}[S.view] || vHome;
   v.innerHTML = f() + datalists();
@@ -592,30 +684,45 @@ function vSetup() {
   <div class="btns"><button class="btn pri" data-a="settings">Configurer la connexion</button></div></div>`;
 }
 function row(w, ctx) {
-  const sub = [w.dom && w.cuv ? esc(w.dom) : '', w.coul ? dot(w.coul) + esc(w.coul) : '', w.places.length ? esc(w.places.map(p => shortPlace(p.lieu) + (w.places.length > 1 && p.qty != null ? ' ×' + p.qty : '')).join(' · ')) : ''].filter(Boolean);
-  const title = w.cuv ? w.cuv + (w.mil !== '' && w.mil !== '-' ? ' ' + w.mil : '') : label(w);
-  return `<div class="row" data-a="open" data-n="${w.n}"><div class="main"><div class="t">${esc(title)}</div>
+  const sub = [w.coul ? dot(w.coul) + esc(w.coul) : '', w.dom && w.cuv ? esc(w.dom) : '', w.places.length ? esc(w.places.map(p => shortPlace(p.lieu) + (w.places.length > 1 && p.qty != null ? ' ×' + p.qty : '')).join(' · ').replace(/ (?=[\d×])/g, '\u00a0')) : ''].filter(Boolean);
+  return `<div class="row" data-a="open" data-n="${w.n}"><div class="main"><div class="t">${esc(titre(w))}</div>
     <div class="s">${sub.join(' · ')}</div>${ctx ? `<div class="c">${esc(ctx)}</div>` : ''}</div>
     <div class="r"><span class="badge">${w.stock > 0 ? '× ' + w.stock : '—'}</span>${pill(w.statut)}</div></div>`;
 }
 const limitTxt = w => w.jusq !== null ? `jusqu'en ${w.jusq}` : 'fin de fenêtre inconnue';
+function finTxt(w) {
+  if (w.statut === 'Dépassé') return '<span class="d x">dépassé</span>';
+  return w.jusq === null ? '' : `<span class="d${w.statut === 'Urgent' ? ' u' : ''}">fin ${w.jusq}</span>`;
+}
 function vHome() {
   const st = W.filter(w => w.stock > 0);
   const by = s => sum(st.filter(w => w.statut === s).map(w => w.stock));
   const total = sum(st.map(w => w.stock));
   const ready = READY.reduce((a, s) => a + by(s), 0);
   const compl = st.filter(w => w.manque.length).length;
-  const prio = st.filter(w => !['Trop jeune','Fenêtre inconnue','Dates à vérifier'].includes(w.statut))
-    .sort((a, b) => (a.jusq == null ? 9999 : a.jusq) - (b.jusq == null ? 9999 : b.jusq) || a.n - b.n).slice(0, 8);
-  const tile = (k, n, lab, cls) => `<div class="kpi ${cls || ''}" data-a="tile" data-k="${k}"><b>${n}</b><span>${lab}</span></div>`;
-  return `<h2>Ma cave aujourd'hui</h2><div class="kpis">
+  const tile = (k, n, lab, cls) => `<button class="kpi ${cls || ''}" data-a="tile" data-k="${k}"><b>${n}</b><span>${lab}</span></button>`;
+  return `<div class="kpis">
     ${tile('total', total, 'bouteilles en cave')}${tile('ready', ready, 'prêtes à boire')}
-    ${tile('urgent', by('Urgent') + by('Dépassé'), 'urgentes ou dépassées', 'warn')}${tile('apogee', by('Apogée'), "à l'apogée maintenant")}
-    ${tile('young', by('Trop jeune'), 'trop jeunes, à garder')}${tile('compl', compl, 'fiches à compléter')}</div>
-  ${aNoter()}${planCard()}
-  <h2>À boire en priorité</h2>${prio.length ? prio.map(w => row(w, limitTxt(w))).join('') : '<div class="empty">Rien d\'urgent.</div>'}
-  <h2>Répartition par statut</h2><div class="card">${bars(['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue'].map(s => [s, by(s), STAT_COLOR[s]]).filter(x => x[1] > 0))}</div>
-  <h2>Répartition par couleur</h2><div class="card">${bars(colorItems(st).filter(x => x[1] > 0))}</div>`;
+    ${tile('urgent', by('Urgent') + by('Dépassé'), 'à boire en urgence', 'u')}${tile('apogee', by('Apogée'), "à l'apogée", 'a')}
+    ${tile('young', by('Trop jeune'), 'trop jeunes', 'j')}${tile('compl', compl, 'fiches à compléter')}</div>
+  <div class="home">${aNoter()}${aOuvrir()}
+    <section class="cote desk"><h2>Fins de fenêtre par année</h2>${finsAnnee(st)}
+      <h2 style="margin-top:26px">Par statut</h2>${stackBar(statutItems(st))}
+      <h2 style="margin-top:26px">Par couleur</h2>${stackBar(colorItems(st))}</section></div>`;
+}
+/* ---- liste unique de l'accueil : les urgences, puis ce qu'il faut ouvrir dans l'année pour finir chaque lot à temps ---- */
+function aOuvrir() {
+  const {P, l} = planAnnee();
+  const urg = W.filter(w => ['Urgent','Dépassé'].includes(w.statut)).sort((a, b) => (a.jusq == null ? 9999 : a.jusq) - (b.jusq == null ? 9999 : b.jusq) || a.n - b.n);
+  const ryt = l.filter(x => !urg.includes(x.w));
+  const nu = sum(urg.map(w => w.stock)), nr = sum(ryt.map(x => x.q));
+  if (!nu && !nr) return '<section class="ouvrir"><h2>À ouvrir</h2><div class="empty">Rien à ouvrir en priorité.</div></section>';
+  const li = (w, q, sub) => `<button class="li" data-a="open" data-n="${w.n}"><span class="q">${q}</span><span class="m"><span class="t">${esc(titre(w))}</span><span class="s">${dot(w.coul)}${esc([w.coul, sub].filter(Boolean).join(', '))}</span></span>${finTxt(w)}</button>`;
+  // le total « d'ici fin P » n'est annoncé que si toutes les urgences se terminent bien avant cette date
+  const t = urg.every(w => w.jusq !== null && w.jusq <= P) ? `${plural(nu + nr, 'bouteille')} à ouvrir d'ici fin ${P}` : 'À ouvrir en priorité';
+  return `<section class="ouvrir"><h2>${t}</h2>
+    ${nu ? `<div class="grp u"><span>En urgence</span><span>${plural(nu, 'bouteille')}</span></div>${urg.map(w => li(w, w.stock, w.cuv ? w.dom : '')).join('')}` : ''}
+    ${nr ? `<div class="grp"><span>Pour tenir le rythme en ${P}</span><span>${plural(nr, 'bouteille')}</span></div>${ryt.map(({w, q, fait}) => li(w, q, `${w.stock} en cave${fait ? `, déjà ${fait} en ${P}` : ''}`)).join('')}` : ''}</section>`;
 }
 function yearChips(list, key, pre) {
   const m = {}; list.forEach(w => { if (w[key] !== null) m[w[key]] = (m[w[key]] || 0) + w.stock; });
@@ -633,7 +740,7 @@ function vTile() {
     const m = {}; list.forEach(w => w.manque.forEach(x => m[x] = (m[x] || 0) + 1));
     strip = `<div class="sec" style="margin-top:0">Ce qui manque</div><div class="chips">${Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="chip">${esc(k)} · <b>${n}</b></span>`).join('')}</div>`;
   }
-  const ctxOf = w => ({statut: () => w.statut, jusq: () => limitTxt(w), des: () => w.des !== null ? `prête dès ${w.des}` : '', manque: () => 'Manque : ' + w.manque.join(', ')}[T.ctx])();
+  const ctxOf = w => ({statut: () => '', jusq: () => limitTxt(w), des: () => w.des !== null ? `prête dès ${w.des}` : '', manque: () => 'Manque : ' + w.manque.join(', ')}[T.ctx])();
   const sorted = list.slice().sort(T.ctx === 'des' ? (a, b) => (a.des || 9999) - (b.des || 9999) : (a, b) => (a.jusq == null ? 9999 : a.jusq) - (b.jusq == null ? 9999 : b.jusq) || a.n - b.n);
   const first = T.ctx === 'manque' && sorted.length ? `<div class="btns" style="margin:0 0 10px"><button class="btn pri" data-a="startq">Les compléter à la suite (${sorted.length})</button></div>` : '';
   return `<button class="back" data-a="back">‹ Accueil</button><h2 style="margin-top:0">${esc(T.t)}</h2>
@@ -643,13 +750,13 @@ function vTile() {
 function vCave() {
   const f = S.f, places = [...new Set(W.filter(w => w.stock > 0).flatMap(w => w.places.map(p => baseP(p.lieu))))].sort((a, b) => (PLACES.indexOf(a) + 99 * (PLACES.indexOf(a) < 0)) - (PLACES.indexOf(b) + 99 * (PLACES.indexOf(b) < 0)));
   return `<h2>Ma cave</h2><div class="btns" style="margin:0 0 10px"><button class="btn sm" data-a="range">⇅ Ranger ma cave</button></div><div class="filters">
-    <div class="full"><input type="search" id="fq" placeholder="Rechercher (domaine, cuvée, appellation, cépage…)" value="${esc(f.q)}"></div>
-    <select id="fs"><option value="">Tous les statuts</option>${STATUTS.filter(s => s !== 'Épuisé').map(s => `<option ${f.statut === s ? 'selected' : ''}>${s}</option>`).join('')}<option value="__c" ${f.statut === '__c' ? 'selected' : ''}>À compléter</option></select>
-    <select id="fc"><option value="">Toutes les couleurs</option>${COULEURS.map(c => `<option ${f.coul === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
-    <select id="fo"><option value="">Tous les étages</option>${places.map(p => `<option ${f.ou === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
-    <select id="fk"><option value="1" ${f.stock === '1' ? 'selected' : ''}>En stock</option><option value="0" ${f.stock === '0' ? 'selected' : ''}>Avec les épuisés</option></select>
-    <select id="ft" class="full"><option value="urg" ${f.tri === 'urg' ? 'selected' : ''}>Tri : à boire d'abord</option><option value="nom" ${f.tri === 'nom' ? 'selected' : ''}>Tri : domaine A→Z</option><option value="mil" ${f.tri === 'mil' ? 'selected' : ''}>Tri : millésime</option><option value="rec" ${f.tri === 'rec' ? 'selected' : ''}>Tri : derniers ajoutés</option></select>
-  </div>${f.reg ? `<div class="chips" style="margin-bottom:10px"><span class="chip acc">Région : ${esc(f.reg)}${f.app ? ' · ' + esc(appNom((W.find(w => appKey(w.app) === f.app) || {}).app)) : ''}</span><button class="btn ghost sm" data-a="clrreg">Retirer</button></div>` : ''}<div id="clist"></div>`;
+    <div class="full"><input type="search" id="fq" aria-label="Rechercher" placeholder="Domaine, cuvée, appellation, cépage…" value="${esc(f.q)}"></div>
+    <select id="fs" aria-label="Statut"><option value="">Tous les statuts</option>${STATUTS.filter(s => s !== 'Épuisé').map(s => `<option ${f.statut === s ? 'selected' : ''}>${s}</option>`).join('')}<option value="__c" ${f.statut === '__c' ? 'selected' : ''}>À compléter</option></select>
+    <select id="fc" aria-label="Couleur"><option value="">Toutes les couleurs</option>${COULEURS.map(c => `<option ${f.coul === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <select id="fo" aria-label="Étage"><option value="">Tous les étages</option>${places.map(p => `<option ${f.ou === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+    <select id="fk" aria-label="Stock"><option value="1" ${f.stock === '1' ? 'selected' : ''}>En stock</option><option value="0" ${f.stock === '0' ? 'selected' : ''}>Avec les épuisés</option></select>
+    <select id="ft" class="full" aria-label="Tri"><option value="urg" ${f.tri === 'urg' ? 'selected' : ''}>Tri : à boire d'abord</option><option value="nom" ${f.tri === 'nom' ? 'selected' : ''}>Tri : domaine A→Z</option><option value="mil" ${f.tri === 'mil' ? 'selected' : ''}>Tri : millésime</option><option value="rec" ${f.tri === 'rec' ? 'selected' : ''}>Tri : derniers ajoutés</option></select>
+  </div>${f.reg ? `<div class="chips" style="margin-bottom:10px;align-items:center"><span class="chip acc">Région : ${esc(f.reg)}${f.app ? ' · ' + esc(appNom((W.find(w => appKey(w.app) === f.app) || {}).app)) : ''}</span><button class="btn ghost sm" data-a="clrreg">Retirer</button></div>` : ''}<div id="clist"></div>`;
 }
 function paintCave() {
   const f = S.f, q = norm(f.q);
@@ -661,7 +768,7 @@ function paintCave() {
     nom: (a, b) => (a.dom || a.cuv).localeCompare(b.dom || b.cuv, 'fr'),
     mil: (a, b) => (num(b.mil) || 0) - (num(a.mil) || 0), rec: (a, b) => b.n - a.n}[f.tri];
   l.sort(cmp);
-  $('#clist').innerHTML = l.length ? `<div class="muted" style="margin:0 2px 8px">${plural(l.length, 'référence')} · ${plural(sum(l.map(w => Math.max(0, w.stock))), 'bouteille')}</div>` + l.map(w => row(w, f.statut === '__c' ? 'Manque : ' + w.manque.join(', ') : '')).join('') : '<div class="empty">Aucun vin ne correspond.</div>';
+  $('#clist').innerHTML = l.length ? `<div class="muted" style="margin:0 0 4px">${plural(l.length, 'référence')} · ${plural(sum(l.map(w => Math.max(0, w.stock))), 'bouteille')}</div>` + l.map(w => row(w, f.statut === '__c' ? 'Manque : ' + w.manque.join(', ') : '')).join('') : '<div class="empty">Aucun vin ne correspond.</div>';
 }
 function seg() {
   return `<div class="seg"><button data-a="smode" data-v="som" class="${S.som.mode === 'som' ? 'on' : ''}">Sommelier</button><button data-a="smode" data-v="sur" class="${S.som.mode === 'sur' ? 'on' : ''}">Surprends-moi</button></div>`;
@@ -674,10 +781,10 @@ function vSom() {
   const c = S.som;
   return seg() + `<div class="card">
     <div class="fld"><label class="f">Occasion (une ou plusieurs)</label><div class="chk">${OCC.map(o => `<label><input type="checkbox" data-som="occ" value="${esc(o)}" ${c.occ.includes(o) ? 'checked' : ''}>${esc(o)}</label>`).join('')}</div></div>
-    <div class="grid2"><div class="fld"><label class="f">Couleur</label><select id="sc"><option value="">Toutes</option>${COULEURS.map(o => `<option ${c.coul === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
-    <div class="fld"><label class="f">Convives</label><input type="number" id="sv" inputmode="numeric" min="1" placeholder="—" value="${esc(c.conv)}"></div></div>
-    <div class="fld"><label class="f">Plat (mots-clés, séparés par des virgules)</label><input type="text" id="sp" placeholder="ex. agneau, fromage" value="${esc(c.plat)}"></div>
-    <div class="fld" style="margin-bottom:0"><label class="f">Priorité</label><select id="sm">${Object.keys(MODES).map(o => `<option ${c.prio === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div></div>
+    <div class="grid2"><div class="fld"><label class="f" for="sc">Couleur</label><select id="sc"><option value="">Toutes</option>${COULEURS.map(o => `<option ${c.coul === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+    <div class="fld"><label class="f" for="sv">Convives</label><input type="number" id="sv" inputmode="numeric" min="1" placeholder="—" value="${esc(c.conv)}"></div></div>
+    <div class="fld"><label class="f" for="sp">Plat (mots-clés, séparés par des virgules)</label><input type="text" id="sp" placeholder="ex. agneau, fromage" value="${esc(c.plat)}"></div>
+    <div class="fld" style="margin-bottom:0"><label class="f" for="sm">Priorité</label><select id="sm">${Object.keys(MODES).map(o => `<option ${c.prio === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div></div>
     <h2>Mes 3 choix</h2><div id="slist"></div>
     <p class="muted">La note mesure l'adéquation aux critères (maturité, occasion, plat, découverte), pas la qualité du vin. Un vin « Dépassé » est à vérifier avant ouverture.</p>`;
 }
@@ -700,17 +807,17 @@ function paintSom() {
 function paintSur() {
   const w = W.find(x => x.n === S.sur.n);
   const box = $('#surbox');
-  const filt = `<div class="grid2" style="margin-bottom:10px"><select id="surc"><option value="">Toutes couleurs</option>${COULEURS.map(c => `<option ${S.sur.coul === c ? 'selected' : ''}>${c}</option>`).join('')}</select><button class="btn" data-a="surnext">↻ Une autre bouteille</button></div>`;
+  const filt = `<div class="grid2" style="margin-bottom:12px"><select id="surc" aria-label="Couleur"><option value="">Toutes couleurs</option>${COULEURS.map(c => `<option ${S.sur.coul === c ? 'selected' : ''}>${c}</option>`).join('')}</select><button class="btn" data-a="surnext">Une autre</button></div>`;
   if (!w) { box.innerHTML = filt + '<div class="empty">Aucune bouteille prête à boire ne correspond.</div>'; return; }
   const own = w.acc && w.acc !== '-' ? `<div class="sec" style="margin-top:12px">Accords indiqués sur la fiche</div><div class="para">${esc(w.acc.split('\n')[0])}</div>` : '';
   const dishes = S.sur.web ? S.sur.web.plats.map(d => ({n: d.nom, d: d.description, u: /^https?:\/\//i.test(d.url || '') ? d.url : link('recette ' + d.nom)}))
     : dishIdeas(w, S.sur.seed).map(n => ({n, d: '', u: link('recette ' + n)}));
-  box.innerHTML = filt + `<div class="card"><div class="muted">Ce soir, pourquoi pas…</div><div class="t" style="font-size:19px;font-weight:700;margin:2px 0">${esc(w.label)}</div>
+  box.innerHTML = filt + `<div class="card"><div class="muted">Ce soir, pourquoi pas…</div><div style="font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:2px 0 4px">${esc(w.label)}</div>
     <div class="muted">${w.coul ? dot(w.coul) + esc(w.coul) : ''}${w.app ? ' · ' + esc(w.app) : ''} · × ${w.stock}${w.places.length ? ' · ' + esc(w.places.map(p => shortPlace(p.lieu)).join(', ')) : ''}</div>
-    <div style="margin:8px 0">${pill(w.statut)} <span class="muted">${esc(limitTxt(w))}${w.bues === 0 ? ' · jamais bue' : ''}</span></div>
-    <div class="sec">À manger avec ${S.sur.web ? '<span class="muted" style="text-transform:none">(recherche web)</span>' : '<span class="muted" style="text-transform:none">(idées selon le style du vin)</span>'}</div>
+    <div style="margin:10px 0">${pill(w.statut)} <span class="muted">${esc(limitTxt(w))}${w.bues === 0 ? ' · jamais bue' : ''}</span></div>
+    <div class="sec">À manger avec <span class="muted" style="font-weight:400">${S.sur.web ? '(recherche web)' : '(idées selon le style du vin)'}</span></div>
     ${dishes.map(d => `<div class="dish"><div class="n"><b>${esc(d.n)}</b>${d.d ? `<span class="muted">${esc(d.d)}</span>` : ''}</div><a href="${esc(d.u)}" target="_blank" rel="noopener">Recettes ↗</a></div>`).join('')}
-    <div class="btns" style="margin-top:8px"><button class="btn sm" data-a="surdish">↻ Autres plats</button>${S.web ? '<button class="btn sm" data-a="surweb">Chercher sur le web</button>' : ''}</div>
+    <div class="btns" style="margin-top:8px"><button class="btn sm" data-a="surdish">Autres plats</button>${S.web ? '<button class="btn sm" data-a="surweb">Chercher sur le web</button>' : ''}</div>
     ${own}
     ${w.temp ? `<div class="muted" style="margin-top:10px">Service : ${esc(w.temp)}${w.car ? ' · ' + esc(w.car) : ''}</div>` : ''}
     <div class="btns"><button class="btn" data-a="open" data-n="${w.n}">Fiche</button><button class="btn pri" data-a="drink" data-n="${w.n}">Je la bois</button></div></div>`;
@@ -720,8 +827,21 @@ function fld(name, lab, v, o) {
   const val = v == null ? '' : v;
   const ctl = o.area ? `<textarea name="${name}" rows="2">${esc(val)}</textarea>`
     : o.select ? `<select name="${name}"><option value=""></option>${o.select.map(x => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`
-    : `<input type="${o.type || 'text'}" name="${name}" value="${esc(val)}" ${o.list ? `list="${o.list}"` : ''} ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.min != null ? `min="${o.min}"` : ''} ${o.step ? `step="${o.step}"` : ''} ${o.req ? 'required' : ''} autocomplete="off">`;
-  return `<div class="fld"><label class="f">${esc(lab)}${o.req ? ' *' : ''}</label>${ctl}</div>`;
+    : `<input type="${o.type || 'text'}" name="${name}" value="${esc(val)}" ${o.list ? `list="${o.list}"` : ''} ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.min != null ? `min="${o.min}"` : ''} ${o.max != null ? `max="${o.max}"` : ''} ${o.step ? `step="${o.step}"` : ''} ${o.req ? 'required' : ''} autocomplete="off">`;
+  return `<div class="fld"><label class="f">${esc(lab)}${o.req && !o.pas ? ' *' : ''}</label>${o.pas ? `<div class="step"><button type="button" data-a="pas" data-d="-1" aria-label="Moins">−</button>${ctl}<button type="button" data-a="pas" data-d="1" aria-label="Plus">+</button></div>` : ctl}</div>`;
+}
+/* ---- note : curseur de 0 à 10, vide tant qu'on n'y touche pas ---- */
+const noteTxt = v => num(v) === null ? 'Pas de note' : String(num(v)).replace('.', ',') + ' sur 10';
+function noteWidget(v) {
+  const n = num(v);
+  return `<div class="fld notew${n === null ? ' vide' : ''}"><div class="h"><label for="nt">Note (facultative)</label><span><output for="nt">${noteTxt(v)}</output><button type="button" data-a="sansnote">Effacer</button></span></div>
+    <input type="range" id="nt" min="0" max="10" step="0.5" value="${n === null ? 5 : n}" aria-valuetext="${noteTxt(v)}"><input type="hidden" name="note" value="${n === null ? '' : n}"></div>`;
+}
+function setNote(box, v) {
+  box.classList.toggle('vide', v === '');
+  box.querySelector('input[name=note]').value = v;
+  box.querySelector('output').textContent = noteTxt(v);
+  box.querySelector('input[type=range]').setAttribute('aria-valuetext', noteTxt(v));
 }
 function locRow(p) {
   const opts = [...PLACES, ...(p.lieu && !PLACES.includes(p.lieu) ? [p.lieu] : [])];
@@ -755,7 +875,7 @@ function wineForm(w, id) {
     ${fld('dom', 'Domaine / producteur', w.dom, {list: 'dl-dom'})}
     ${fld('cuv', 'Cuvée / nom du vin', w.cuv, {req: 1})}
     <div class="grid3">${fld('coul', 'Couleur', w.coul, {select: COULEURS, req: 1})}${fld('mil', 'Millésime', w.mil, {mode: 'numeric'})}${fld('qin', w.n ? 'Qté rentrée (total)' : 'Quantité', w.n ? w.qin : 1, {type: 'number', mode: 'numeric', min: 0, req: 1})}</div>
-    ${w.n ? '' : `<div class="btns" style="margin:-4px 0 12px"><button type="button" class="btn sm" data-a="prefill">✨ Préremplir (estimation)</button>${S.web ? '<button type="button" class="btn sm" data-a="webfill">🌐 Recherche web</button>' : ''}</div>`}
+    ${w.n ? '' : `<div class="btns" style="margin:0 0 16px"><button type="button" class="btn sm" data-a="prefill">Préremplir (estimation)</button>${S.web ? '<button type="button" class="btn sm" data-a="webfill">Recherche web</button>' : ''}</div>`}
     ${locWidget(w)}
     <div class="grid3">${fld('des', 'Boire dès', w.des, {mode: 'numeric'})}${fld('apo', 'Apogée', w.apo, {mode: 'numeric'})}${fld('jusq', "Boire jusqu'à", w.jusq, {mode: 'numeric'})}</div>
     <div class="fld"><label class="f">Occasions (plusieurs possibles)</label><div class="chk">${[...OCC, ...extra].map(o => `<label><input type="checkbox" name="occ" value="${esc(o)}" ${occs.includes(o) ? 'checked' : ''}>${esc(o)}</label>`).join('')}</div></div>
@@ -778,29 +898,29 @@ function vJour() {
   return `<button class="back" data-a="back">‹ Retour</button><h2 style="margin-top:0">Journal des sorties</h2>` + (l.length ? l.map(j => {
     const w = byN[num(j.n)];
     const meta = [j.occ, j.plat && 'Plat : ' + j.plat, j.com].filter(Boolean).join('\n');
-    return `<div class="jr"><div class="d">${j.date ? fmtDate(j.date) : 'avant V4'}</div><div class="m"><div class="t">${esc(w ? w.label : j.vin || ('n°' + j.n))}</div>
-      <div class="s">× ${esc(j.qty)} · ${esc(j.type)}${num(j.note) !== null ? ' · ★ ' + esc(j.note) + '/10' : ''}</div>${meta ? `<div class="s">${esc(meta)}</div>` : ''}</div>
+    return `<div class="jr"><div class="m"><div class="t">${esc(w ? w.label : j.vin || ('n°' + j.n))}</div>
+      <div class="s">${j.date ? fmtDate(j.date) : 'Sans date'} · × ${esc(j.qty)} · ${esc(j.type)}${num(j.note) !== null ? ' · ★ ' + esc(j.note) + '/10' : ''}</div>${meta ? `<div class="s">${esc(meta)}</div>` : ''}</div>
       ${j.id ? `<button data-a="editjour" data-id="${esc(j.id)}" aria-label="Noter ou modifier" title="Noter ou modifier">✎</button><button data-a="deljour" data-id="${esc(j.id)}" aria-label="Annuler cette ligne" title="Annuler cette ligne">⌫</button>` : ''}</div>`;
   }).join('') : '<div class="empty">Aucune sortie enregistrée.</div>');
 }
 function vInd() {
   const st = W.filter(w => w.stock > 0), total = sum(st.map(w => w.stock));
-  const by = s => sum(st.filter(w => w.statut === s).map(w => w.stock));
   const regs = {}, foreign = {}; let unknown = 0;
   st.forEach(w => { if (!w.regC) unknown += w.stock; else { regs[w.regC] = (regs[w.regC] || 0) + w.stock; if (w.regC === 'Étranger') foreign[w.reg || '?'] = (foreign[w.reg || '?'] || 0) + w.stock; } });
   const mx = Math.max(1, ...Object.entries(regs).filter(([k]) => REG[k]).map(e => e[1]));
   const bubbles = Object.entries(REG).filter(([k]) => regs[k]).map(([k, p]) => {
-    const [x, y] = proj(p), r = 2 + 5.2 * Math.sqrt(regs[k] / mx);
-    return `<g data-a="regzoom" data-k="${esc(k)}"><circle class="bub" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(k)} : ${regs[k]}</title></circle><text x="${x.toFixed(1)}" y="${(y + 1.2).toFixed(1)}">${regs[k]}</text></g>`;
+    const [x, y] = proj(p), r = 2.8 + 5.2 * Math.sqrt(regs[k] / mx);
+    return `<g data-a="regzoom" data-k="${esc(k)}"><circle class="bub" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(k)} : ${regs[k]}</title></circle><text x="${x.toFixed(1)}" y="${(y + 1.3).toFixed(1)}">${regs[k]}</text></g>`;
   }).join('');
   const regItems = Object.entries(regs).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, n, 'var(--acc)', k]);
-  return `<h2>Indicateurs <span style="text-transform:none;letter-spacing:0">· ${plural(total, 'bouteille')} en cave</span></h2>
-  <div class="card"><div class="sec" style="margin-top:0">Par statut</div>${bars(['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue'].map(s => [s, by(s), STAT_COLOR[s]]).filter(x => x[1] > 0))}</div>
-  <div class="card" style="margin-top:10px"><div class="sec" style="margin-top:0">Par couleur</div>${stackBar(colorItems(st))}</div>
+  return `<h2>Indicateurs</h2><div class="muted">${plural(total, 'bouteille')} · ${plural(st.length, 'référence')}</div>
+  <h2>Par statut</h2>${stackBar(statutItems(st))}
+  <h2>Par couleur</h2>${stackBar(colorItems(st))}
+  <h2>Fins de fenêtre par année</h2>${finsAnnee(st) || '<div class="empty">Aucune date renseignée.</div>'}
   <h2 id="carte">Où sont mes vins ?</h2>
-  ${S.map && regs[S.map] && REG[S.map] ? mapZoom(S.map, st) : `<div class="card mapbox"><svg viewBox="-2 -2 108 104" role="img" aria-label="Carte des régions"><polygon class="fr" points="${poly(FRANCE)}"/><polygon class="fr" points="${poly(CORSE)}"/>${bubbles}</svg>
-    <div class="muted" style="text-align:center;margin-top:2px">Taille du point = nombre de bouteilles · touche une région pour zoomer</div></div>
-  <div class="card" style="margin-top:10px">${bars(regItems, 'regfilter')}${Object.keys(foreign).length ? `<div class="muted" style="margin-top:6px">Étranger : ${esc(Object.entries(foreign).map(([k, n]) => k + ' ×' + n).join(', '))}</div>` : ''}${unknown ? `<div class="muted" style="margin-top:6px">Région non renseignée : ${unknown} bouteille(s)</div>` : ''}</div>`}`;
+  ${S.map && regs[S.map] && REG[S.map] ? mapZoom(S.map, st) : `<div class="mapbox"><svg viewBox="-2 -2 108 104" role="img" aria-label="Carte des régions"><polygon class="fr" points="${poly(FRANCE)}"/><polygon class="fr" points="${poly(CORSE)}"/>${bubbles}</svg>
+    <div class="muted" style="text-align:center;margin-top:2px">Touche un point pour voir les appellations, ou une région ci-dessous pour voir ses vins</div></div>
+  <div style="margin-top:10px">${bars(regItems, 'regfilter')}${Object.keys(foreign).length ? `<div class="muted" style="margin-top:6px">Étranger : ${esc(Object.entries(foreign).map(([k, n]) => k + ' ×' + n).join(', '))}</div>` : ''}${unknown ? `<div class="muted" style="margin-top:6px">Région non renseignée : ${unknown} bouteille(s)</div>` : ''}</div>`}`;
 }
 
 /* ---- carte détaillée : appellations (positions approximatives [motif, longitude, latitude], du plus précis au plus général) ---- */
@@ -853,7 +973,7 @@ function mapZoom(reg, st) {
   return `<button class="back" data-a="regzoom" data-k="">‹ Toute la France</button>
   <div class="card mapbox"><div class="sec" style="margin-top:0">${esc(reg)} · ${plural(total, 'bouteille')}</div><svg viewBox="${f(vx)} ${f(vy)} ${f(size)} ${f(size)}" role="img" aria-label="Carte : ${esc(reg)}"><g style="stroke-width:${f(.6 * u)}"><polygon class="fr" style="stroke-width:inherit" points="${poly(FRANCE)}"/><polygon class="fr" style="stroke-width:inherit" points="${poly(CORSE)}"/></g>${vil}${bub}${lab}</svg>
     <div class="muted" style="text-align:center;margin-top:6px">Positions approximatives · touche une appellation pour voir ses vins</div></div>
-  <div class="card" style="margin-top:10px">${bars(items.map(i => [i.nom, i.n, 'var(--acc)', reg + '|' + i.k]), 'appfilter')}${hors.length ? `<div class="muted" style="margin-top:6px">Non situé sur la carte : ${esc(hors.map(h => h.nom).join(', '))}</div>` : ''}</div>
+  <div style="margin-top:10px">${bars(items.map(i => [i.nom, i.n, 'var(--acc)', reg + '|' + i.k]), 'appfilter')}${hors.length ? `<div class="muted" style="margin-top:6px">Non situé sur la carte : ${esc(hors.map(h => h.nom).join(', '))}</div>` : ''}</div>
   <div class="btns"><button class="btn" data-a="regfilter" data-k="${esc(reg)}">Voir tous les vins de la région</button></div>`;
 }
 
@@ -872,26 +992,21 @@ function planAnnee() {
   }
   return {P, l: l.sort((a, b) => a.w.jusq - b.w.jusq || b.q - a.q)};
 }
-function planCard() {
-  const {P, l} = planAnnee(), tot = sum(l.map(x => x.q)); if (!tot) return '';
-  const lots = l.filter(x => x.w.stock > 1), seuls = l.length - lots.length;
-  return `<h2>À ouvrir en ${P} · ${plural(tot, 'bouteille')}</h2><div class="card">${lots.map(({w, q, fait}) => `<div class="chg" data-a="open" data-n="${w.n}" style="cursor:pointer"><b>${q} ×</b> ${esc(w.cuv || w.dom)}${w.mil !== '' && w.mil !== '-' ? ' ' + esc(w.mil) : ''} <span class="a">· ${w.stock} en cave, ${esc(limitTxt(w))}${fait ? ` · déjà ${fait} en ${P}` : ''}</span></div>`).join('')}${seuls ? `<div class="chg a">${lots.length ? '+ ' : ''}${plural(seuls, 'bouteille')} à l'unité à finir d'ici fin ${P}</div>` : ''}</div>`;
-}
 
 /* ---- noter une sortie après coup ---- */
 const jourDe = id => S.raw.journal.find(j => String(j.id) === String(id));
 function aNoter() {
   const lim = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
   const l = S.raw.journal.filter(j => j.id && j.type === 'Bu' && num(j.note) === null && String(j.date || '') >= lim).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
-  return l.length ? `<h2>À noter</h2><div class="card">${l.map(j => { const w = W.find(x => x.n === num(j.n)); return `<div class="chg" data-a="editjour" data-id="${esc(j.id)}" style="cursor:pointer">☆ <b>${esc(w ? w.label : j.vin)}</b> <span class="a">· bu le ${esc(fmtDate(j.date))}</span></div>`; }).join('')}</div>` : '';
+  return l.length ? `<section class="cote"><h2>À noter</h2>${l.map(j => { const w = W.find(x => x.n === num(j.n)); return `<button class="li" data-a="editjour" data-id="${esc(j.id)}"><span class="m"><span class="t">${esc(w ? titre(w) : j.vin)}</span><span class="s">bue le ${esc(fmtDate(j.date))}</span></span><span class="go">Noter</span></button>`; }).join('')}</section>` : '';
 }
 function jourSheet(id) {
   const j = jourDe(id); if (!j) return;
   const w = W.find(x => x.n === num(j.n));
-  openSheet('Noter la bouteille', `<div class="card" style="margin-bottom:12px"><div style="font-weight:700">${esc(w ? w.label : j.vin)}</div><div class="muted">× ${esc(j.qty)} · ${esc(j.type)}${j.date ? ' · ' + esc(fmtDate(j.date)) : ''}</div></div>
+  openSheet('Noter la bouteille', `<div class="f-sub">${esc(w ? w.label : j.vin)}<div class="o">× ${esc(j.qty)} · ${esc(j.type)}${j.date ? ' · ' + esc(fmtDate(j.date)) : ''}</div></div>
   <form data-f="jour" data-id="${esc(j.id)}">
-    <div class="grid2">${fld('note', 'Note /10', j.note, {type: 'number', step: '0.5', min: 0, mode: 'decimal'})}${fld('occ', 'Occasion / avec qui', j.occ, {list: 'dl-occ'})}</div>
-    ${fld('plat', 'Plat', j.plat)}${fld('com', 'Commentaire de dégustation', j.com, {area: 1})}
+    ${noteWidget(j.note)}
+    <div class="grid2">${fld('occ', 'Occasion / avec qui', j.occ, {list: 'dl-occ'})}${fld('plat', 'Plat', j.plat)}</div>${fld('com', 'Impressions', j.com, {area: 1})}
     <p class="muted">La quantité ne se modifie pas ici : supprime la ligne du Journal pour recréditer le stock.</p>
     <div class="btns"><button class="btn pri" type="submit">Enregistrer</button></div></form>`);
 }
@@ -910,16 +1025,41 @@ async function jourSave(form, btn) {
 }
 
 /* ============================ fiche ============================ */
+function fenetreTitre(w, Y) {
+  const s = w.statut;
+  if (s === 'Épuisé') return 'Fenêtre de dégustation';
+  if (s === 'Fenêtre inconnue') return 'Fenêtre inconnue';
+  if (s === 'Dates à vérifier') return 'Dates à vérifier';
+  if (s === 'Dépassé') return `Fenêtre dépassée depuis fin ${w.jusq}`;
+  if (s === 'Trop jeune') return `À garder, prête en ${w.des}`;
+  if (s === 'Urgent') return `À boire avant fin ${w.jusq}`;
+  if (s === 'Apogée') return "À l'apogée, c'est le moment";
+  return w.apo !== null && w.apo > Y ? `À boire, encore mieux en ${w.apo}` : (w.jusq !== null ? `À boire jusqu'en ${w.jusq}` : 'À boire');
+}
+// une barre par année, colorée selon le statut que le vin aura cette année-là
 function frise(w) {
-  const Y = new Date().getFullYear(), pts = [w.des, w.apo, w.jusq].filter(v => v !== null);
-  if (!pts.length) return '';
-  let a = Math.min(...pts, Y), b = Math.max(...pts, Y); if (b - a < 4) b = a + 4;
-  a -= 1; b += 1;
-  const pos = y => (y - a) / (b - a) * 100;
-  const ws = w.des !== null ? w.des : a, we = w.jusq !== null ? w.jusq : b;
-  return `<div class="sec">Fenêtre de dégustation</div><div class="frise"><div class="trk"><i class="win" style="left:${pos(ws).toFixed(1)}%;width:${(pos(we) - pos(ws)).toFixed(1)}%"></i>
-    ${w.apo !== null ? `<b class="apo" style="left:${pos(w.apo).toFixed(1)}%"></b>` : ''}<b class="now" style="left:${pos(Y).toFixed(1)}%"></b></div>
-    <div class="lg"><span>Dès <b>${w.des ?? '?'}</b></span>${w.apo !== null ? `<span>Apogée <b>${w.apo}</b></span>` : ''}<span>Jusqu'en <b>${w.jusq ?? '?'}</b></span><span style="color:var(--now)">Aujourd'hui <b>${Y}</b></span></div></div>`;
+  const Y = new Date().getFullYear(), t = `<h3>${esc(fenetreTitre(w, Y))}</h3>`;
+  const pts = [w.des, w.apo, w.jusq].filter(v => v !== null);
+  if (!pts.length) return `<div class="card fen">${t}<div class="muted">Ajoute les dates avec « Modifier ».</div></div>`;
+  const ok = !(w.des !== null && w.jusq !== null && w.des > w.jusq);
+  const apo = w.apo !== null && ok && (w.des === null || w.apo >= w.des) && (w.jusq === null || w.apo <= w.jusq) ? w.apo : null;
+  const a = Math.min(w.des !== null ? w.des : Math.min(...pts), Y), b = Math.max(w.jusq !== null ? w.jusq : Math.max(...pts), Y);
+  const lg = `<div class="lg"><span>Dès <b>${w.des ?? '?'}</b></span><span>Apogée <b>${w.apo ?? '?'}</b></span><span>Jusqu'en <b>${w.jusq ?? '?'}</b></span></div>`;
+  const alerte = w.apo !== null && apo === null ? '<div class="banner u">Les dates se contredisent : vérifie la fiche.</div>' : '';
+  if (!ok || b - a > 40) return `<div class="card fen">${t}${lg}</div>${alerte}`;
+  const an = []; for (let y = a; y <= b; y++) an.push(y);
+  const loin = Math.max(1, ...an.map(y => Math.abs(y - (apo ?? y)))), court = an.length <= 9;
+  const cell = y => {
+    const s = statut(Object.assign({}, w, {stock: 1}), y), dans = !['Trop jeune','Dépassé'].includes(s);
+    const h = y === apo ? 64 : !dans ? 14 : apo === null ? 40 : Math.round(24 + 22 * (1 - Math.abs(y - apo) / loin));
+    const now = y === Y, i = y - a, n = an.length;
+    // « Aujourd'hui » s'écrit du côté où les barres descendent, s'il y a la place
+    const place = apo !== null && Y > apo ? (n - i) / n > .3 : (i + 1) / n > .3;
+    const txt = y === apo ? 'Apogée' : now && place ? "Aujourd'hui" : '';
+    return `<div class="${y === apo ? 'apo ' : ''}${now ? 'now' + (apo !== null && Y > apo ? ' ap' : '') : ''}" style="height:${h}px" title="${y} : ${esc(s)}">${txt ? `<em>${txt}</em>` : ''}<i style="height:100%;background:${STAT_COLOR[s]}"></i></div>`;
+  };
+  return `<div class="card fen">${t}<div class="an${apo !== null ? ' h' : ''}" role="img" aria-label="${esc(`Dès ${w.des ?? '?'}, apogée ${w.apo ?? '?'}, jusqu'en ${w.jusq ?? '?'}`)}">${an.map(cell).join('')}</div>
+    ${court ? `<div class="ax" aria-hidden="true">${an.map(y => `<span>${y === Y || y === apo ? `<b>${y}</b>` : y}</span>`).join('')}</div>` : lg}</div>${alerte}`;
 }
 function chipsOrText(s) {
   const t = String(s || '').split('\n')[0].trim(); if (!t || t === '-') return '';
@@ -928,44 +1068,44 @@ function chipsOrText(s) {
 }
 function openWine(n) {
   const w = W.find(x => x.n === n); if (!w) return;
-  const lieu = w.places.length === 0 ? '—' : w.places.length === 1 ? shortPlace(w.places[0].lieu) : plural(w.places.length, 'étage');
-  const more = [['Potentiel de garde', w.garde], ['Origine', w.orig], ['Acquis le', fmtDate(w.date)], ['Prix', w.prix !== null ? w.prix.toFixed(2) + ' €' : ''], ['Réf.', 'n°' + w.n]].filter(x => x[1] && x[1] !== '-');
-  const deg = w.bues ? `${plural(w.bues, 'bouteille')} bue${w.bues > 1 ? 's' : ''}${w.note !== null ? ' · note moyenne ' + w.note.toFixed(1) + '/10' : ''}${w.last ? ' · dernière le ' + fmtDate(w.last) : ''}` : '';
-  const origin = [w.app, w.regC && w.regC !== 'Étranger' ? w.regC : w.reg, w.cep].filter(x => x && x !== '-').join(' · ');
-  openSheet(w.cuv || w.dom, `
-    <div class="f-sub">${w.dom && w.cuv ? esc(w.dom) + (w.mil && w.mil !== '-' ? ' · ' + esc(w.mil) : '') + '<br>' : (w.mil && w.mil !== '-' ? esc(w.mil) + '<br>' : '')}${w.coul ? dot(w.coul) + esc(w.coul) : ''}${origin ? ' · ' + esc(origin) : ''}</div>
-    <div>${pill(w.statut)}</div>
-    <div class="tiles3"><div class="tl"><b>${w.stock > 0 ? w.stock : '0'}</b><span>en cave</span></div><div class="tl"><b>${esc(lieu)}</b><span>où</span></div><div class="tl"><b>${esc(w.temp || '—')}</b><span>service</span></div></div>
+  const lieu = w.places.length === 0 ? 'lieu inconnu' : w.places.length === 1 ? shortPlace(w.places[0].lieu) : plural(w.places.length, 'étage');
+  const more = [['Service', w.temp], ['Potentiel de garde', w.garde], ['Origine', w.orig], ['Acquis le', fmtDate(w.date)], ['Prix', w.prix !== null ? w.prix.toFixed(2) + ' €' : ''], ['Réf.', 'n°' + w.n]].filter(x => x[1] && x[1] !== '-');
+  const deg = w.bues ? `${plural(w.bues, 'bouteille')} bue${w.bues > 1 ? 's' : ''}${w.note !== null ? ' · note moyenne ' + w.note.toFixed(1).replace('.', ',') + '/10' : ''}${w.last ? ' · dernière le ' + fmtDate(w.last) : ''}` : '';
+  const origin = [w.coul, w.app, w.regC && w.regC !== 'Étranger' ? w.regC : w.reg, w.cep].filter(x => x && x !== '-').join(', ');
+  const temp = String(w.temp || '').replace(/\s*\(.*?\)/g, '').replace(/\s*(–|-)\s*/, ' à ').trim();
+  openSheet(titre(w), `
+    <div class="f-sub">${w.dom && w.cuv ? esc(w.dom) : ''}${origin ? `<div class="o">${dot(w.coul)}<span>${esc(origin)}</span></div>` : ''}</div>
+    ${w.stock > 0 ? '' : `<div style="margin-bottom:10px">${pill(w.statut)}</div>`}
+    ${frise(w)}
+    <div class="tiles3"><div class="tl"><b>${Math.max(0, w.stock)} en cave</b><span>${esc(lieu)}</span></div><div class="tl"><b>${esc(temp && temp !== '-' ? temp : '—')}</b><span>au service</span></div><div class="tl"><b>${w.bues ? (w.note !== null ? w.note.toFixed(1).replace('.', ',') + '/10' : w.bues + ' bue' + (w.bues > 1 ? 's' : '')) : 'Jamais'}</b><span>${w.bues ? (w.note !== null ? 'note moyenne' : 'pas de note') : 'ouverte'}</span></div></div>
     ${w.places.length > 1 ? `<div class="chips" style="margin-bottom:8px">${w.places.map(p => `<span class="chip">${esc(p.lieu)}${p.qty != null ? ' × ' + p.qty : ''}</span>`).join('')}</div>` : ''}
     ${w.manque.length ? `<div class="banner">À compléter : ${esc(w.manque.join(', '))}</div>` : ''}
-    ${frise(w)}
-    ${w.acc && w.acc !== '-' ? `<div class="sec">Accords</div>${chipsOrText(w.acc)}` : ''}
-    ${w.occL.length ? `<div class="sec">Occasions</div><div class="chips">${w.occL.map(o => `<span class="chip acc">${esc(o)}</span>`).join('')}</div>` : ''}
-    ${w.car && w.car !== '-' ? `<div class="sec">Service</div><div class="para">${esc(w.car)}</div>` : ''}
+    ${w.acc && w.acc !== '-' ? `<div class="sec">À table</div>${chipsOrText(w.acc)}` : ''}
+    ${w.occL.length ? `<div class="sec">Pour quelle occasion</div><div class="chips">${w.occL.map(o => `<span class="chip">${esc(o)}</span>`).join('')}</div>` : ''}
+    ${w.car && w.car !== '-' ? `<div class="sec">Carafage</div><div class="para">${esc(w.car)}</div>` : ''}
     ${w.com ? `<div class="sec">Notes</div><div class="para">${esc(w.com)}</div>` : ''}
     ${deg ? `<div class="sec">Dégustations</div><div class="para">${esc(deg)}</div>` : ''}
     <details><summary>Autres informations</summary><dl class="kv">${more.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
-    <div class="btns">${w.stock > 0 ? `<button class="btn pri" data-a="drink" data-n="${w.n}">Déclarer bu / sorti</button>` : ''}
-    <button class="btn" data-a="more" data-n="${w.n}">+ Bouteilles</button><button class="btn" data-a="edit" data-n="${w.n}">Modifier</button></div>`);
+    <div class="btns"><button class="btn" data-a="more" data-n="${w.n}">+ Bouteilles</button><button class="btn" data-a="edit" data-n="${w.n}">Modifier</button></div>
+    ${w.stock > 0 ? `<div class="colle"><button class="btn pri" data-a="drink" data-n="${w.n}">Sortir une bouteille</button></div>` : ''}`);
 }
 function drinkSheet(n) {
   const w = W.find(x => x.n === n); if (!w) return;
   if (w.stock <= 0) { toast('Plus de stock pour ce vin', {err: 1}); return; }
   const multi = w.places.length > 1 && w.places.every(p => p.qty != null);
-  openSheet('Déclarer une sortie', `<div class="card" style="margin-bottom:12px"><div style="font-weight:700">${esc(w.label)}</div><div class="muted">${plural(w.stock, 'bouteille')} en cave${w.places.length ? ' · ' + esc(w.emplTxt) : ''}</div></div>
+  openSheet('Sortir une bouteille', `<div class="f-sub">${esc(w.label)}<div class="o">${dot(w.coul)}<span>${plural(w.stock, 'bouteille')} en cave${w.places.length ? ' · ' + esc(w.emplTxt) : ''}</span></div></div>
   <form data-f="drink" data-n="${n}">
-    <div class="grid3">${fld('qty', 'Quantité', 1, {type: 'number', mode: 'numeric', min: 1, req: 1})}
-      <div class="fld"><label class="f">Type</label><select name="type">${TYPES.map(t => `<option>${t}</option>`).join('')}</select></div>
-      ${fld('date', 'Date', today(), {type: 'date', req: 1})}</div>
+    <div class="fld" style="margin-bottom:0"><label class="f">Elle a été</label><div class="seg" role="radiogroup" aria-label="Type de sortie" style="margin-bottom:14px">${TYPES.map((t, i) => `<label><input type="radio" name="type" value="${esc(t)}" ${i ? '' : 'checked'}>${TYPES_LIB[i]}</label>`).join('')}</div></div>
+    <div class="grid2">${fld('qty', 'Combien', 1, {type: 'number', mode: 'numeric', min: 1, max: w.stock, req: 1, pas: 1})}${fld('date', 'Quand', today(), {type: 'date', req: 1})}</div>
     ${multi ? `<div class="fld"><label class="f">Prise depuis</label><select name="from">${w.places.filter(p => p.qty > 0).map(p => `<option value="${esc(p.lieu)}">${esc(p.lieu)} (${p.qty})</option>`).join('')}</select></div>` : ''}
-    <div class="grid2">${fld('note', 'Note /10 (facultatif)', '', {type: 'number', step: '0.5', min: 0, mode: 'decimal'})}${fld('occ', 'Occasion / avec qui', '', {list: 'dl-occ'})}</div>
-    ${fld('plat', 'Plat', '')}${fld('com', 'Commentaire de dégustation', '', {area: 1})}
-    <div class="btns"><button class="btn pri" type="submit">Valider</button></div></form>`);
+    ${noteWidget('')}
+    <div class="grid2">${fld('occ', 'Occasion / avec qui', '', {list: 'dl-occ'})}${fld('plat', 'Plat', '')}</div>${fld('com', 'Impressions', '', {area: 1})}
+    <div class="btns"><button class="btn pri" type="submit">Enregistrer</button></div></form>`);
 }
 function moreSheet(n) {
   const w = W.find(x => x.n === n); if (!w) return;
-  openSheet('Ajouter des bouteilles', `<div class="card" style="margin-bottom:12px"><div style="font-weight:700">${esc(w.label)}</div><div class="muted">Stock actuel : ${w.stock}${w.emplTxt ? ' · ' + esc(w.emplTxt) : ''}</div></div>
-  <form data-f="more" data-n="${n}">${fld('k', 'Nombre de bouteilles ajoutées', 1, {type: 'number', mode: 'numeric', min: 1, req: 1})}
+  openSheet('Ajouter des bouteilles', `<div class="f-sub">${esc(w.label)}<div class="o">${dot(w.coul)}<span>Stock actuel : ${w.stock}${w.emplTxt ? ' · ' + esc(w.emplTxt) : ''}</span></div></div>
+  <form data-f="more" data-n="${n}">${fld('k', 'Combien', 1, {type: 'number', mode: 'numeric', min: 1, req: 1, pas: 1})}
   <div class="fld"><label class="f">Étage</label><select name="to"><option value=""></option>${[...new Set([...PLACES, ...w.places.map(p => p.lieu)])].map(o => `<option ${w.places.length === 1 && w.places[0].lieu === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
   <p class="muted">Pour corriger un stock erroné, utilise « Modifier » (champ Qté rentrée).</p>
   <div class="btns"><button class="btn pri" type="submit">Ajouter au stock</button></div></form>`);
@@ -973,7 +1113,7 @@ function moreSheet(n) {
 function settingsSheet() {
   const c = S.cfg;
   openSheet('Réglages', `<form data-f="cfg">
-    <div class="fld"><label class="f">Code de connexion (coller ici pour remplir les 2 champs suivants)</label><input type="text" name="code" placeholder="coller le code copié depuis un autre appareil" autocomplete="off"></div>
+    <div class="fld"><label class="f">Code de connexion (coller ici pour remplir les 2 champs suivants)</label><input type="text" name="code" placeholder="Code copié depuis un autre appareil" autocomplete="off"></div>
     ${fld('url', 'Adresse du script Google (se termine par /exec)', c.url, {type: 'url'})}
     <div class="fld"><label class="f">Clé secrète</label><input type="password" name="key" value="${esc(c.key)}" autocomplete="off"></div>
     <h2>Règles de dégustation</h2>
@@ -984,7 +1124,7 @@ function settingsSheet() {
   <h2>Mise à jour de la cave</h2>
   <p class="muted" style="margin-top:0">Convertit les occasions vers les nouvelles catégories et les niveaux vers les étages dans le Sheet, avec une sauvegarde automatique de l'onglet Cave.</p>
   <div class="btns" style="margin-top:6px"><button class="btn" data-a="migprev">Préparer la mise à jour…</button></div>
-  <p class="muted">Recherche web : ${S.web ? 'activée (clé détectée dans le script)' : 'non activée — le site utilise sa base interne (estimations). Pour l\'activer, ajoute ANTHROPIC_KEY dans les propriétés du script.'}<br>Version du site : 2.4</p>`);
+  <p class="muted">Recherche web : ${S.web ? 'activée (clé détectée dans le script)' : 'non activée — le site utilise sa base interne (estimations). Pour l\'activer, ajoute ANTHROPIC_KEY dans les propriétés du script.'}<br>Version du site : 2.5</p>`);
 }
 function migPlan() {
   const ups = [], shown = [];
@@ -1046,7 +1186,7 @@ function rangePlan() {
 }
 function rangeSheet() {
   const p = rangePlan(); S.range = p.moves;
-  const line = (m, i) => `<label class="chg" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-rg="${i}" style="width:20px;height:20px;flex:none;margin:1px 0 0">
+  const line = (m, i) => `<label class="chg" style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-rg="${i}" style="width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--acc)">
     <span><b>${esc(m.w.label)}</b>${m.q > 1 ? ' × ' + m.q : ''}<br><span class="a">${esc(m.lieu)} →</span> <b>${m.k === 'hors' ? 'hors de la cave' : esc(m.to)}</b> <span class="a">· ${esc(limitTxt(m.w))}</span>${m.w.apo !== null && m.w.jusq !== null && m.w.apo > m.w.jusq ? '<br><span style="color:var(--danger)">Dates incohérentes : vérifie la fiche avant de déplacer</span>' : ''}</span></label>`;
   const sec = (k, t, x) => { const l = p.moves.map((m, i) => m.k === k ? line(m, i) : '').join(''); return l ? `<div class="sec">${t}</div><div class="card">${x || ''}${l}</div>` : ''; };
   const nb = sum(p.moves.map(m => m.q));
@@ -1160,7 +1300,7 @@ const handlers = {
       await batch([op]); closeSheet();
       const inv = [{action: 'deleteJournal', id}]; if (newEmpl !== null) inv.push({action: 'updateWine', n, fields: {empl: raw.empl == null ? '' : raw.empl}});
       pushUndo({label: `sortie : ${w.label}`, ops: inv, check: {t: 'journalAdded', id, n: newEmpl !== null ? n : 0, emplAfter: newEmpl}});
-      toast('Santé ! ' + plural(entry.qty, 'bouteille') + ' déclarée' + (entry.qty > 1 ? 's' : ''), {label: 'Annuler', ms: 9000, fn: () => busy(null, doUndo)});
+      toast((entry.type === 'Bu' ? 'Santé ! ' : '') + plural(entry.qty, 'bouteille') + (entry.qty > 1 ? ' sorties' : ' sortie'), {label: 'Annuler', ms: 9000, fn: () => busy(null, doUndo)});
     });
   },
   async more(form, btn) {
@@ -1218,6 +1358,8 @@ document.addEventListener('click', async e => {
   else if (a === 'open') openWine(n);
   else if (a === 'drink') drinkSheet(n);
   else if (a === 'more') moreSheet(n);
+  else if (a === 'pas') { const i = t.parentNode.querySelector('input'); i.value = clamp((num(i.value) || 0) + num(t.dataset.d), num(i.min) ?? 0, num(i.max) ?? 9999); }
+  else if (a === 'sansnote') setNote(t.closest('.notew'), '');
   else if (a === 'edit') { S.queue = null; openEdit(n); }
   else if (a === 'editq') { S.queue = W.filter(TILES.compl.f).sort((x, y) => (x.jusq == null ? 9999 : x.jusq) - (y.jusq == null ? 9999 : y.jusq) || x.n - y.n).map(x => x.n); openEdit(n); }
   else if (a === 'startq') { S.queue = W.filter(TILES.compl.f).sort((x, y) => (x.jusq == null ? 9999 : x.jusq) - (y.jusq == null ? 9999 : y.jusq) || x.n - y.n).map(x => x.n); if (S.queue.length) openEdit(S.queue[0]); }
@@ -1295,6 +1437,7 @@ document.addEventListener('input', e => {
   else if (id === 'fo') { S.f.ou = v; paintCave(); }
   else if (id === 'fk') { S.f.stock = v; paintCave(); }
   else if (id === 'ft') { S.f.tri = v; paintCave(); }
+  else if (id === 'nt') setNote(e.target.closest('.notew'), v);
   else if (id === 'sc') { S.som.coul = v; paintSom(); }
   else if (id === 'sp') { S.som.plat = v; paintSom(); }
   else if (id === 'sv') { S.som.conv = v; paintSom(); }
