@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#16415F" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F2E44" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#993556">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,6 +17,7 @@
 @font-face{font-family:"Bricolage Grotesque";src:url("bricolage.woff2") format("woff2");font-weight:400 700;font-display:swap}
 /* Couleurs : u = urgence, a = apogée, b = à boire, j = trop jeune, g = inconnu ; w-… = couleur du vin */
 :root{
+  --app:#993556;--tab-h:64px; /* couleur de l'appli (bandeau, menu actif, icône) et hauteur du menu */
   --bg:#EBF1F5;--card:#FFFFFF;--ink:#132A38;--mid:#476070;--line:#C7D5DE;--acc:#16415F;--accfg:#FFFFFF;
   --head:#16415F;--side:#10324A;--sel:#1F5475;--headmid:#BFD4E1;--in:#D9E5EC;--danger:#A2382E;--soft:#CFDFE9;
   --u-bg:#F3DAD6;--u-fg:#8A2C23;--a-bg:#D2E6DC;--a-fg:#1E5743;--b-bg:#DFEEE7;--b-fg:#2B5D4B;--j-bg:#D0E0EC;--j-fg:#254B66;--g-bg:#DDE4E9;--g-fg:#465A67;
@@ -32,44 +32,32 @@
   --w-rouge:#A65366;--w-rouge-l:#C27A8A;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 "Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 "Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 button{font-family:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-header.top{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 10px 8px 20px;display:flex;align-items:center;flex:none}
+/* convention : bandeau de la couleur de l'appli, collé en haut ; menu fixe en bas */
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 16px;background:var(--app);color:#fff}
 header.top :focus-visible{outline-color:#fff}
 header.top .id{flex:1;min-width:0}
-header.top .brand{font-size:25px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
-header.top .sync{font-size:13px;color:var(--headmid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+header.top .brand{margin:0;font-size:18px;font-weight:600;line-height:1.2;color:#fff}
+header.top .sync{font-size:12px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
 header.top .sync.err{color:#FFC9BF}
 header.top button{background:none;border:0;color:#fff;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
 header.top button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header.top #btnUndo[hidden]{display:none}
 header.top .acts{display:flex}
-.shell{display:flex;flex:1;min-height:0;flex-direction:column}
-nav{background:var(--in);display:flex;flex:none;padding:0 4px env(safe-area-inset-bottom);order:2}
-nav button{flex:1;background:none;border:0;color:var(--mid);padding:8px 0 7px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:0}
-nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--ink);font-weight:700}
-nav button.on svg{stroke-width:2.1}
-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px 28px}
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;height:calc(var(--tab-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:.5px solid rgba(127,127,127,.3)}
+nav.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;min-width:0;background:none;border:0;color:#8a8a8a;font-size:11px;cursor:pointer}
+nav.tabbar svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabbar button[aria-current="page"]{color:var(--app);font-weight:600}
+@media (prefers-color-scheme:dark){nav.tabbar button[aria-current="page"]{color:#E59AB4}}
+body.kb nav.tabbar{display:none}
+main{padding:16px 20px calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px)}
+#carte{scroll-margin-top:calc(64px + env(safe-area-inset-top))}
 .wrap{max-width:900px;margin:0 auto}
 .wrap.large{max-width:1180px}
-@media (min-width:820px){
-  body{display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  .shell{display:contents}
-  header.top{background:var(--side);flex-wrap:wrap;padding:24px 14px 8px}
-  header.top .id{flex:1 0 100%;padding:0 12px 8px}
-  nav{background:var(--side);order:0;flex-direction:column;padding:8px 14px;gap:2px;justify-content:flex-start}
-  nav button{flex:none;flex-direction:row;font-size:15px;gap:12px;padding:0 12px;height:44px;border-radius:10px;justify-content:flex-start;color:var(--headmid)}
-  nav button.on{background:var(--sel);color:#fff;font-weight:600}
-  nav :focus-visible{outline-color:#fff}
-  main{grid-column:2;grid-row:1/3;padding:68px 36px 40px}
-  /* convention : boutons (Réglages en dernier) en haut à droite, aussi sur grand écran */
-  header.top .acts{position:fixed;top:12px;right:20px;z-index:10;background:var(--bg);border-radius:12px}
-  header.top .acts button{color:var(--ink)}
-  header.top .acts :focus-visible{outline-color:var(--acc)}
-}
+@media (min-width:820px){main{padding-left:36px;padding-right:36px}}
 h2{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:26px 0 8px}
 h2:first-child{margin-top:2px}
 .card{background:var(--card);border-radius:16px;padding:14px 16px}
@@ -248,7 +236,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:11px 0}
 .mapbox text.nm{fill:var(--ink)}
 .mapbox text.vt{fill:var(--mid);font-weight:400}
 .mapbox .vil{fill:var(--mid)}
-#overlay{position:fixed;inset:0;background:rgba(9,28,41,.72);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#overlay{position:fixed;inset:0;background:rgba(9,28,41,.72);display:none;align-items:flex-end;justify-content:center;z-index:30}
 #overlay.on{display:flex}
 #sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:14px 20px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
 @media (min-width:700px){#overlay{align-items:center}#sheet{border-radius:24px;max-height:88vh}}
@@ -260,7 +248,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:11px 0}
 #toast.on{display:flex}
 #toast.err{background:#8A2C23}
 #toast button{background:none;border:0;color:#CFE6F5;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;padding:0 12px}
-@media (min-width:820px){#toast{bottom:24px}}
+
 .jr{display:flex;gap:0;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .jr .m{flex:1;min-width:0}
 .jr .t{font-weight:600;font-size:16px;line-height:1.25}
@@ -273,24 +261,22 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:11px 0}
 </head>
 <body>
 <header class="top">
-  <div class="id"><div class="brand">Ma cave</div><div id="sync" class="sync"></div></div>
+  <div class="id"><h1 class="brand">Ma cave</h1><div id="sync" class="sync"></div></div>
   <div class="acts">
   <button id="btnUndo" data-a="undo" aria-label="Annuler la dernière action" title="Annuler la dernière action" hidden><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button data-a="journal" aria-label="Journal" title="Journal des sorties"><svg viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6"/></svg></button>
   <button data-a="settings" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
   </div>
 </header>
-<div class="shell">
-  <nav id="nav" aria-label="Navigation"></nav>
-  <main id="main"><div class="wrap" id="view"></div></main>
-</div>
+<main id="main"><div class="wrap" id="view"></div></main>
+<nav id="nav" class="tabbar" aria-label="Navigation"></nav>
 <div id="overlay"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 
 <script>
 'use strict';
 /* ============================ version (convention : seul endroit où elle est écrite) ============================ */
-const APP_VERSION = '3.0';        // MAJEUR.MINEUR
+const APP_VERSION = '3.1';        // MAJEUR.MINEUR
 const APP_DATE = '2026-12-21';    // date de mise en ligne, aaaa-mm-jj
 const API_MIN = 1;                // version minimale du script (API_VERSION dans Code.gs)
 /* ============================ constantes ============================ */
@@ -307,12 +293,13 @@ const MODES = {'Équilibré':[3,3,2,3,1],"Urgence d'abord":[6,1,2,3,1],"Apogée 
 const STATUTS = ['Dépassé','Urgent','Apogée','À boire','Trop jeune','Fenêtre inconnue','Dates à vérifier','Épuisé'];
 const STAT_COLOR = {'Dépassé':'var(--s-u)','Urgent':'var(--s-u)','Apogée':'var(--s-a)','À boire':'var(--s-b)','Trop jeune':'var(--s-j)','Fenêtre inconnue':'var(--s-g)','Dates à vérifier':'var(--s-g)'};
 const READY = ['Apogée','À boire','Urgent','Dépassé'];
+// pictogrammes Tabler Icons outline (licence MIT) : home, bottle, glass, circle-plus, chart-bar
 const ICONS = {
-  home:'<path d="M4 11l8-7 8 7v9H4z"/>',
-  cave:'<path d="M4 6h16M4 12h16M4 18h16"/>',
-  som:'<path d="M7 3h10l.6 5a5.6 5.6 0 0 1-11.2 0zM12 14v7M8.5 21h7"/>',
-  add:'<path d="M12 5v14M5 12h14"/>',
-  ind:'<path d="M6 20v-6M12 20V5M18 20v-9"/>'
+  home:'<path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/>',
+  cave:'<path d="M10 5h4v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v2"/><path d="M14 3.5c0 1.626 .507 3.212 1.45 4.537l.05 .07a8.093 8.093 0 0 1 1.5 4.694v6.199a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6.2c0 -1.682 .524 -3.322 1.5 -4.693l.05 -.07a7.823 7.823 0 0 0 1.45 -4.537"/><path d="M7 14.803a2.4 2.4 0 0 0 1 -.803a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 1 -.805"/>',
+  som:'<path d="M8 21h8"/><path d="M12 16v5"/><path d="M17 5l1 6c0 3.012 -2.686 5 -6 5s-6 -1.988 -6 -5l1 -6"/><path d="M7 5a5 2 0 1 0 10 0a5 2 0 1 0 -10 0"/>',
+  add:'<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M9 12h6"/><path d="M12 9v6"/>',
+  ind:'<path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/>'
 };
 const TABS = [['home','Accueil'],['cave','Cave'],['som','Sommelier'],['add','Ajouter'],['ind','Indicateurs']];
 const TILES = {
@@ -642,7 +629,7 @@ function openSheet(title, html) {
 }
 function closeSheet() { $('#overlay').classList.remove('on'); $('#sheet').innerHTML = ''; }
 const sheetOpen = () => $('#overlay').classList.contains('on');
-function go(v, o) { o = o || {}; if (o.back) S.back = o.back; S.view = v; $('#main').scrollTop = 0; render(); }
+function go(v, o) { o = o || {}; if (o.back) S.back = o.back; S.view = v; window.scrollTo(0, 0); render(); }
 function renderNav() {
   const cur = S.view === 'tile' ? 'home' : S.view;
   $('#nav').innerHTML = TABS.map(([k, l]) => `<button data-a="go" data-v="${k}" class="${cur === k ? 'on' : ''}"${cur === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${l}</button>`).join('');
@@ -1300,7 +1287,7 @@ const handlers = {
         pushUndo({label: 'ajout de ' + label(f), ops: [{action: 'deleteWine', n: nn}], check: {t: 'wineAdded', n: nn}});
         toast('Ajouté : ' + label(f));
       }
-      form.reset(); $('#locw').outerHTML = locWidget(null).match(/<div class="fld">[\s\S]*<\/div><\/div>$/)[0].replace(/^<div class="fld"><label class="f">Emplacement<\/label>/, '').replace(/<\/div>$/, ''); $('#main').scrollTop = 0; locSync();
+      form.reset(); $('#locw').outerHTML = locWidget(null).match(/<div class="fld">[\s\S]*<\/div><\/div>$/)[0].replace(/^<div class="fld"><label class="f">Emplacement<\/label>/, '').replace(/<\/div>$/, ''); window.scrollTo(0, 0); locSync();
     });
   },
   async drink(form, btn) {
@@ -1465,6 +1452,9 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
+// menu masqué pendant la saisie, sinon il remonte au-dessus du clavier sur iPhone
+document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) document.body.classList.add('kb'); });
+document.addEventListener('focusout', () => document.body.classList.remove('kb'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && configured() && !sheetOpen() && S.view !== 'add') refresh(true); });
 window.addEventListener('online', () => { if (configured() && S.view !== 'add') refresh(true); });
 
