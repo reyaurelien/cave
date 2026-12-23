@@ -277,7 +277,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:11px 0}
 <script>
 'use strict';
 /* ============================ version (convention : seul endroit où elle est écrite) ============================ */
-const APP_VERSION = '3.2';        // MAJEUR.MINEUR
+const APP_VERSION = '3.4';        // MAJEUR.MINEUR
 const APP_DATE = '2026-12-23';    // date de mise en ligne, aaaa-mm-jj
 const API_MIN = 1;                // version minimale du script (API_VERSION dans Code.gs)
 /* ============================ constantes ============================ */
@@ -322,7 +322,9 @@ const S = {
   map: '', // région affichée en détail dans les Indicateurs
   som: {mode:'som', occ:[], coul:'', plat:'', conv:'', prio:'Équilibré'},
   sur: {n:null, seen:[], coul:'', seed:0, web:null},
-  undo: JSON.parse(localStorage.getItem(LS_UNDO) || '[]')
+  undo: JSON.parse(localStorage.getItem(LS_UNDO) || '[]'),
+  brouillon: {}, // saisies en cours des formulaires de la vue (clé data-fk), recopiées avant chaque rendu complet
+  attente: false // une synchro est arrivée pendant une saisie : l'écran sera redessiné à la prochaine action
 };
 let W = [];
 const configured = () => !!(S.cfg.url && S.cfg.key);
@@ -539,7 +541,31 @@ function applyRaw(j) {
   S.raw = {cave: j.cave || [], journal: j.journal || [], ts: j.ts || new Date().toISOString(), api: j.api};
   S.web = !!j.web;
   try { localStorage.setItem(LS_DATA, JSON.stringify(S.raw)); } catch (e) {}
-  recompute(); setStatus(''); render();
+  recompute(); setStatus(''); redessine();
+}
+// convention « Synchronisation et saisie » : une synchro n'efface jamais une saisie en cours
+function redessine() {
+  const a = document.activeElement, champ = !!(a && a.matches && a.matches('input,textarea,select') && $('#view').contains(a));
+  if (sheetOpen() || S.view === 'add') { S.attente = true; return; }      // fenêtre ou formulaire ouvert : seul l'indicateur change
+  if (champ && S.view === 'cave') return paintCave();                     // la liste seule : la recherche garde son texte et le clavier
+  if (champ && S.view === 'som' && S.som.mode === 'som') return paintSom();
+  if (champ) { S.attente = true; return; }
+  render();
+}
+function garde() {
+  const f = $('#view form[data-fk]'); if (f) S.brouillon[f.dataset.fk] = [...new FormData(f).entries()].map(([k, v]) => [k, String(v)]);
+}
+function restaure() {
+  const f = $('#view form[data-fk]'), b = f && S.brouillon[f.dataset.fk]; if (!b) return;
+  const nl = b.filter(([k]) => k === 'loc_p').length, rows = () => f.querySelectorAll('.locrow');
+  while (rows().length && rows().length < nl) rows()[rows().length - 1].insertAdjacentHTML('afterend', locRow({lieu: '', qty: null}));
+  f.querySelectorAll('input[type=checkbox]').forEach(e => { e.checked = b.some(([k, v]) => k === e.name && v === e.value); });
+  const rang = {};
+  for (const [k, v] of b) {
+    const els = [...f.elements].filter(e => e.name === k && e.type !== 'checkbox'); if (!els.length) continue;
+    rang[k] = (rang[k] ?? -1) + 1; if (els[rang[k]]) els[rang[k]].value = v;
+  }
+  locSync();
 }
 function setStatus(err) {
   S.statusErr = !!err;
@@ -628,7 +654,7 @@ function openSheet(title, html) {
   $('#sheet').setAttribute('aria-label', title);
   $('#overlay').classList.add('on'); $('#sheet').scrollTop = 0;
 }
-function closeSheet() { $('#overlay').classList.remove('on'); $('#sheet').innerHTML = ''; }
+function closeSheet() { $('#overlay').classList.remove('on'); $('#sheet').innerHTML = ''; if (S.attente) render(); }
 const sheetOpen = () => $('#overlay').classList.contains('on');
 function go(v, o) { o = o || {}; if (o.back) S.back = o.back; S.view = v; window.scrollTo(0, 0); render(); }
 function renderNav() {
@@ -670,6 +696,7 @@ function finsAnnee(ws) {
 
 /* ============================ vues ============================ */
 function render() {
+  garde(); S.attente = false;
   renderNav(); updUndoBtn();
   const v = $('#view');
   v.className = 'wrap' + (S.view === 'home' ? ' large' : '');
@@ -678,6 +705,7 @@ function render() {
   v.innerHTML = f() + datalists();
   if (S.view === 'cave') paintCave();
   if (S.view === 'som') paintSom();
+  restaure();
 }
 function vSetup() {
   return `<div class="card"><h2 style="margin-top:0">Bienvenue</h2>
@@ -872,7 +900,7 @@ function wineForm(w, id) {
   w = w || {};
   const occs = w.occL || [];
   const extra = occs.filter(o => !OCC.includes(o));
-  return `<form data-f="wine" ${w.n ? `data-n="${w.n}"` : 'data-add="1"'} id="${id}">
+  return `<form data-f="wine" ${w.n ? `data-n="${w.n}"` : 'data-add="1" data-fk="add"'} id="${id}">
     ${fld('dom', 'Domaine / producteur', w.dom, {list: 'dl-dom'})}
     ${fld('cuv', 'Cuvée / nom du vin', w.cuv, {req: 1})}
     <div class="grid3">${fld('coul', 'Couleur', w.coul, {select: COULEURS, req: 1})}${fld('mil', 'Millésime', w.mil, {mode: 'numeric'})}${fld('qin', w.n ? 'Qté rentrée (total)' : 'Quantité', w.n ? w.qin : 1, {type: 'number', mode: 'numeric', min: 0, req: 1})}</div>
@@ -949,8 +977,8 @@ let AO = null, AO_ETAT = '';  // '' pas chargé, 'cours', 'ok', 'err'
 function chargeAires() {
   if (AO_ETAT) return; AO_ETAT = 'cours';
   fetch('aires-ao.json?v=' + APP_VERSION).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(j => { AO = j; AO.cle = {}; AO.dec = {}; Object.keys(j.aires).forEach(n => { AO.cle[n] = aoKey(n); }); AO_ETAT = 'ok'; if (S.view === 'ind' && S.map) render(); })
-    .catch(() => { AO_ETAT = 'err'; if (S.view === 'ind' && S.map) render(); });
+    .then(j => { AO = j; AO.cle = {}; AO.dec = {}; Object.keys(j.aires).forEach(n => { AO.cle[n] = aoKey(n); }); AO_ETAT = 'ok'; if (S.view === 'ind' && S.map) redessine(); })
+    .catch(() => { AO_ETAT = 'err'; if (S.view === 'ind' && S.map) redessine(); });
 }
 // clé de comparaison : sans accents, AOC/AOP, petits mots ni pluriels (« Coteau du Layon » = « Coteaux du Layon »)
 const aoKey = s => norm(appNom(s)).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(m => m && !['de','du','des','d','la','le','les','l','et','en'].includes(m)).map(m => m.length > 3 ? m.replace(/[sx]$/, '') : m).join(' ');
@@ -1334,7 +1362,7 @@ const handlers = {
         pushUndo({label: 'ajout de ' + label(f), ops: [{action: 'deleteWine', n: nn}], check: {t: 'wineAdded', n: nn}});
         toast('Ajouté : ' + label(f));
       }
-      form.reset(); $('#locw').outerHTML = locWidget(null).match(/<div class="fld">[\s\S]*<\/div><\/div>$/)[0].replace(/^<div class="fld"><label class="f">Emplacement<\/label>/, '').replace(/<\/div>$/, ''); window.scrollTo(0, 0); locSync();
+      delete S.brouillon.add; form.reset(); $('#locw').outerHTML = locWidget(null).match(/<div class="fld">[\s\S]*<\/div><\/div>$/)[0].replace(/^<div class="fld"><label class="f">Emplacement<\/label>/, '').replace(/<\/div>$/, ''); window.scrollTo(0, 0); locSync();
     });
   },
   async drink(form, btn) {
@@ -1430,7 +1458,7 @@ document.addEventListener('click', async e => {
     const w = W.find(x => x.n === S.sur.n); t.disabled = true;
     busy(null, async () => { const j = await call('lookup', {kind: 'dish', wine: {dom: w.dom, cuv: w.cuv, mil: w.mil, coul: w.coul, app: w.app}}, true); if (j.result && j.result.plats) { S.sur.web = j.result; paintSur(); } else toast('Aucun résultat', {err: 1}); }).finally(() => { t.disabled = false; });
   }
-  else if (a === 'addloc') { const w = $('#locw'); w.querySelector('.locrow:last-of-type').insertAdjacentHTML('afterend', locRow({lieu: '', qty: null})); locSync(); }
+  else if (a === 'addloc') { const r = $('#locw').querySelectorAll('.locrow'); r[r.length - 1].insertAdjacentHTML('afterend', locRow({lieu: '', qty: null})); locSync(); } // ajoute une ligne après la dernière ligne d'étage
   else if (a === 'rmloc') { const w = $('#locw'); if (w.querySelectorAll('.locrow').length > 1) t.closest('.locrow').remove(); locSync(); }
   else if (a === 'prefill') {
     const form = t.closest('form'), o = formObj(form);
@@ -1502,8 +1530,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen(
 // menu masqué pendant la saisie, sinon il remonte au-dessus du clavier sur iPhone
 document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) document.body.classList.add('kb'); });
 document.addEventListener('focusout', () => { document.body.classList.remove('kb'); setTimeout(() => window.scrollTo(window.scrollX, window.scrollY), 60); }); // recale la page à la fermeture du clavier (iOS)
-document.addEventListener('visibilitychange', () => { if (!document.hidden && configured() && !sheetOpen() && S.view !== 'add') refresh(true); });
-window.addEventListener('online', () => { if (configured() && S.view !== 'add') refresh(true); });
+// retour au premier plan ou du réseau : synchro ; redessine() décide si l'écran peut être redessiné
+document.addEventListener('visibilitychange', () => { if (!document.hidden && configured()) refresh(true); });
+window.addEventListener('online', () => { if (configured()) refresh(true); });
 
 /* ============================ démarrage ============================ */
 recompute(); render(); setStatus('');
