@@ -53,7 +53,7 @@ nav.tabbar svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width
 nav.tabbar button[aria-current="page"]{color:var(--app);font-weight:600}
 @media (prefers-color-scheme:dark){nav.tabbar button[aria-current="page"]{color:#E59AB4}}
 body.kb nav.tabbar{display:none}
-main{padding:16px 20px calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px)}
+main{padding:16px 20px calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px);min-height:calc(100vh - 52px);min-height:calc(100dvh - 52px - env(safe-area-inset-top))} /* page jamais plus courte que l'écran : évite le menu décalé sur iPhone après une recherche */
 #carte{scroll-margin-top:calc(64px + env(safe-area-inset-top))}
 .wrap{max-width:900px;margin:0 auto}
 .wrap.large{max-width:1180px}
@@ -236,6 +236,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:11px 0}
 .mapbox text.nm{fill:var(--ink)}
 .mapbox text.vt{fill:var(--mid);font-weight:400}
 .mapbox .vil{fill:var(--mid)}
+.mapbox .aire{fill:var(--acc);fill-opacity:.22;stroke:none}
 #overlay{position:fixed;inset:0;background:rgba(9,28,41,.72);display:none;align-items:flex-end;justify-content:center;z-index:30}
 #overlay.on{display:flex}
 #sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:14px 20px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
@@ -276,8 +277,8 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:11px 0}
 <script>
 'use strict';
 /* ============================ version (convention : seul endroit où elle est écrite) ============================ */
-const APP_VERSION = '3.1';        // MAJEUR.MINEUR
-const APP_DATE = '2026-12-21';    // date de mise en ligne, aaaa-mm-jj
+const APP_VERSION = '3.2';        // MAJEUR.MINEUR
+const APP_DATE = '2026-12-23';    // date de mise en ligne, aaaa-mm-jj
 const API_MIN = 1;                // version minimale du script (API_VERSION dans Code.gs)
 /* ============================ constantes ============================ */
 const LS_CFG = 'cave.cfg', LS_DATA = 'cave.data', LS_UNDO = 'cave.undo';
@@ -943,22 +944,68 @@ const appNom = s => {
   return t;
 };
 const appKey = s => norm(appNom(s)).replace(/[^a-z0-9]+/g, ' ').trim();
+/* ---- aires d'appellation (INAO, communes → grille de 2,5 km, fichier aires-ao.json), chargées à la demande ---- */
+let AO = null, AO_ETAT = '';  // '' pas chargé, 'cours', 'ok', 'err'
+function chargeAires() {
+  if (AO_ETAT) return; AO_ETAT = 'cours';
+  fetch('aires-ao.json?v=' + APP_VERSION).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { AO = j; AO.cle = {}; AO.dec = {}; Object.keys(j.aires).forEach(n => { AO.cle[n] = aoKey(n); }); AO_ETAT = 'ok'; if (S.view === 'ind' && S.map) render(); })
+    .catch(() => { AO_ETAT = 'err'; if (S.view === 'ind' && S.map) render(); });
+}
+// clé de comparaison : sans accents, AOC/AOP, petits mots ni pluriels (« Coteau du Layon » = « Coteaux du Layon »)
+const aoKey = s => norm(appNom(s)).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(m => m && !['de','du','des','d','la','le','les','l','et','en'].includes(m)).map(m => m.length > 3 ? m.replace(/[sx]$/, '') : m).join(' ');
+function aireDe(app) {
+  if (!AO) return null;
+  const k = aoKey(app); if (!k) return null;
+  const noms = Object.keys(AO.aires), taille = n => AO.aires[n].length;
+  const exact = noms.find(n => AO.cle[n] === k); if (exact) return exact;
+  const pre = noms.filter(n => AO.cle[n].startsWith(k + ' ')).sort((a, b) => taille(b) - taille(a));
+  if (pre.length) return pre[0];                       // « Alsace » : l'aire la plus large qui commence ainsi
+  const dans = noms.filter(n => (' ' + k + ' ').includes(' ' + AO.cle[n] + ' ')).sort((a, b) => AO.cle[b].length - AO.cle[a].length);
+  return dans[0] || null;                              // « Blaye Côtes de Bordeaux » : « Côtes de Bordeaux »
+}
+function aireForme(nom) {
+  if (AO.dec[nom]) return AO.dec[nom];
+  const s = AO.pas, r = [];
+  let n = 0, sx = 0, sy = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const ligne of AO.aires[nom].split(';')) {
+    const [ys, xs] = ligne.split(':'), y = parseInt(ys, 36);
+    for (const run of xs.split(',')) {
+      const [a, l] = run.split('+'), x = parseInt(a, 36), len = l ? parseInt(l, 36) + 1 : 1;
+      const lo = AO.lon0 + x * s, la = AO.lat0 + y * s, [px, py] = proj([lo, la + s]);
+      r.push([px, py, len * s * 6.9, s * 10]);
+      n += len; sx += (lo + len * s / 2) * len; sy += (la + s / 2) * len;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px + len * s * 6.9); y0 = Math.min(y0, py); y1 = Math.max(y1, py + s * 10);
+    }
+  }
+  return AO.dec[nom] = {r, n, c: proj([sx / n, sy / n]), b: [x0, y0, x1, y1]};
+}
 function mapZoom(reg, st) {
-  const ws = st.filter(w => w.regC === reg), total = sum(ws.map(w => w.stock)), g = {}, pts = {};
-  ws.forEach(w => { const k = appKey(w.app); (g[k] = g[k] || {k, nom: appNom(w.app), n: 0}).n += w.stock; });
+  chargeAires();
+  const ws = st.filter(w => w.regC === reg), total = sum(ws.map(w => w.stock)), g = {}, pts = {}, aires = [];
+  ws.forEach(w => { const k = appKey(w.app); (g[k] = g[k] || {k, nom: appNom(w.app), app: w.app, n: 0}).n += w.stock; });
   const items = Object.values(g).sort((a, b) => b.n - a.n), hors = [];
   for (const it of items) {
-    const i = (APPS[reg] || []).findIndex(a => new RegExp(a[0]).test(it.k));
-    if (i < 0) { hors.push(it); continue; }
-    const p = pts[i]; if (p) { p.n += it.n; p.k = ''; } else { const [x, y] = proj(APPS[reg][i].slice(1)); pts[i] = {x, y, n: it.n, nom: it.nom, k: it.k}; }
+    const aire = it.nom === 'Sans appellation' ? null : aireDe(it.app);
+    let id, pos;
+    if (aire) { const fm = aireForme(aire); id = 'a:' + aire; pos = fm.c; if (!aires.includes(aire)) aires.push(aire); }
+    else { // pas d'aire INAO (IGP, Vin de France, fichier non chargé) : position approximative
+      const i = (APPS[reg] || []).findIndex(a => new RegExp(a[0]).test(it.k));
+      if (i < 0) { hors.push(it); continue; }
+      id = 'p:' + i; pos = proj(APPS[reg][i].slice(1));
+    }
+    const p = pts[id]; if (p) { p.n += it.n; p.k = ''; } else pts[id] = {x: pos[0], y: pos[1], n: it.n, nom: it.nom, k: it.k};
   }
   const P = Object.values(pts).sort((a, b) => b.n - a.n);
-  if (!P.length) { const [x, y] = proj(REG[reg]); P.push({x, y, n: total, nom: reg, k: ''}); } // aucune appellation située : un seul point pour la région
-  const xs = P.map(p => p.x), ys = P.map(p => p.y);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const size = Math.max(9, (x1 - x0) * 1.5, (y1 - y0) * 1.5), u = size / 108, vx = (x0 + x1) / 2 - size / 2, vy = (y0 + y1) / 2 - size / 2;
+  if (!P.length) { const [x, y] = proj(REG[reg]); P.push({x, y, n: total, nom: reg, k: ''}); } // rien de situé : un seul point pour la région
+  // cadrage : les points et les aires dessinées
+  const B = aires.map(a => aireForme(a).b).concat(P.map(p => [p.x, p.y, p.x, p.y]));
+  const x0 = Math.min(...B.map(b => b[0])), x1 = Math.max(...B.map(b => b[2])), y0 = Math.min(...B.map(b => b[1])), y1 = Math.max(...B.map(b => b[3]));
+  const size = Math.max(9, (x1 - x0) * 1.15, (y1 - y0) * 1.15), u = size / 108, vx = (x0 + x1) / 2 - size / 2, vy = (y0 + y1) / 2 - size / 2;
   const mx = Math.max(1, ...P.map(p => p.n)), f = v => v.toFixed(2);
   P.forEach(p => { p.r = (3.2 + 4.3 * Math.sqrt(p.n / mx)) * u; });
+  // les grandes aires d'abord, en dessous ; les zones qui se recouvrent apparaissent plus foncées
+  const fond = aires.slice().sort((a, b) => aireForme(b).n - aireForme(a).n).map(a => `<path class="aire" d="${aireForme(a).r.map(([x, y, w, h]) => `M${f(x)} ${f(y)}h${f(w + .02)}v${f(h + .02)}h${f(-w - .02)}z`).join('')}"><title>${esc(a)}</title></path>`).join('');
   const boxes = P.map(p => [p.x - p.r, p.y - p.r, p.x + p.r, p.y + p.r]);
   // un nom n'est écrit que s'il ne chevauche rien : la liste sous la carte les donne tous
   const nom = (t, x, y, fs) => { const l = t.length * fs * .56, b = [x - l / 2, y - fs, x + l / 2, y + fs * .3];
@@ -971,8 +1018,8 @@ function mapZoom(reg, st) {
   }).join('');
   const vil = VILLES.map(([t, lo, la]) => { const [x, y] = proj([lo, la]); return x > vx && x < vx + size && y > vy && y < vy + size && nom(t, x, y - 1.4 * u, 2.7 * u) ? `<circle class="vil" cx="${f(x)}" cy="${f(y)}" r="${f(.6 * u)}"/><text class="vt" style="font-size:${f(2.7 * u)}px" x="${f(x)}" y="${f(y - 1.4 * u)}">${esc(t)}</text>` : ''; }).join('');
   return `<button class="back" data-a="regzoom" data-k="">‹ Toute la France</button>
-  <div class="card mapbox"><div class="sec" style="margin-top:0">${esc(reg)} · ${plural(total, 'bouteille')}</div><svg viewBox="${f(vx)} ${f(vy)} ${f(size)} ${f(size)}" role="img" aria-label="Carte : ${esc(reg)}"><g style="stroke-width:${f(.6 * u)}"><polygon class="fr" style="stroke-width:inherit" points="${poly(FRANCE)}"/><polygon class="fr" style="stroke-width:inherit" points="${poly(CORSE)}"/></g>${vil}${bub}${lab}</svg>
-    <div class="muted" style="text-align:center;margin-top:6px">Positions approximatives · touche une appellation pour voir ses vins</div></div>
+  <div class="card mapbox"><div class="sec" style="margin-top:0">${esc(reg)} · ${plural(total, 'bouteille')}</div><svg viewBox="${f(vx)} ${f(vy)} ${f(size)} ${f(size)}" role="img" aria-label="Carte : ${esc(reg)}"><g style="stroke-width:${f(.6 * u)}"><polygon class="fr" style="stroke-width:inherit" points="${poly(FRANCE)}"/><polygon class="fr" style="stroke-width:inherit" points="${poly(CORSE)}"/></g>${fond}${vil}${bub}${lab}</svg>
+    <div class="muted" style="text-align:center;margin-top:6px">${AO_ETAT === 'cours' ? 'Chargement des aires d\'appellation…' : AO_ETAT === 'err' ? 'Aires d\'appellation indisponibles : positions approximatives' : 'Zones : aires géographiques INAO · touche une appellation pour voir ses vins'}</div></div>
   <div style="margin-top:10px">${bars(items.map(i => [i.nom, i.n, 'var(--acc)', reg + '|' + i.k]), 'appfilter')}${hors.length ? `<div class="muted" style="margin-top:6px">Non situé sur la carte : ${esc(hors.map(h => h.nom).join(', '))}</div>` : ''}</div>
   <div class="btns"><button class="btn" data-a="regfilter" data-k="${esc(reg)}">Voir tous les vins de la région</button></div>`;
 }
@@ -1454,7 +1501,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
 // menu masqué pendant la saisie, sinon il remonte au-dessus du clavier sur iPhone
 document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) document.body.classList.add('kb'); });
-document.addEventListener('focusout', () => document.body.classList.remove('kb'));
+document.addEventListener('focusout', () => { document.body.classList.remove('kb'); setTimeout(() => window.scrollTo(window.scrollX, window.scrollY), 60); }); // recale la page à la fermeture du clavier (iOS)
 document.addEventListener('visibilitychange', () => { if (!document.hidden && configured() && !sheetOpen() && S.view !== 'add') refresh(true); });
 window.addEventListener('online', () => { if (configured() && S.view !== 'add') refresh(true); });
 
